@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Restaurant ER Diagram</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1a1a2e;
+    --muted: #5b6575;
+    --accent: #1a5f7a;
+    --surface: #f1f5f9;
+    --border: #cbd5e1;
+    --pk: #28a745;
+    --fk: #dc3545;
+    --line: #94a3b8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f172a;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #4fd1c5;
+      --surface: #1e293b;
+      --border: #334155;
+      --pk: #4ade80;
+      --fk: #f87171;
+      --line: #475569;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f172a;
+    --fg: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #4fd1c5;
+    --surface: #1e293b;
+    --border: #334155;
+    --pk: #4ade80;
+    --fk: #f87171;
+    --line: #475569;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    padding-block: 2rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    min-height: 100%;
+  }
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+    text-wrap: balance;
+  }
+  p.subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    max-width: 65ch;
+  }
+  .diagram-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    width: 100%;
+  }
+  .legend {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+  .legend-swatch.pk { background: var(--pk); }
+  .legend-swatch.fk { background: var(--fk); }
+  .legend-swatch.line { background: transparent; border: none; }
+  .note {
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    max-width: 65ch;
+  }
+  @media (max-width: 640px) {
+    h1 { font-size: 1.35rem; }
+    .diagram-wrap { border: none; background: transparent; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Restaurant ER Diagram</h1>
+  <p class="subtitle">Entity relationship model for the Restaurant Table Reservation and Menu Management System. Five core tables with primary keys, foreign keys, and one-to-many relationships.</p>
+
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 1100 760" role="img" aria-label="Entity relationship diagram showing MenuCategory, MenuItem, DiningTable, Customer, and Reservation tables with one-to-many relationships.">
+      <defs>
+        <marker id="arrow1n" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+          <polygon points="0,0 10,5 0,10" fill="currentColor" />
+        </marker>
+        <marker id="crowfoot" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="strokeWidth">
+          <polyline points="0,0 6,8 0,16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <line x1="6" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="2" />
+        </marker>
+      </defs>
+
+      <text x="550" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent)" font-family="'Inter', sans-serif" dominant-baseline="middle">Restaurant Table Reservation &amp; Menu Management System</text>
+
+      <!-- MENU_CATEGORY -->
+      <g transform="translate(40, 80)">
+        <rect x="0" y="0" width="200" height="170" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="2" />
+        <rect x="0" y="0" width="200" height="34" rx="8" fill="var(--accent)" />
+        <text x="10" y="23" font-size="13" font-weight="700" fill="#ffffff" font-family="'Inter', sans-serif" dominant-baseline="middle">MenuCategory</text>
+        <rect x="0" y="34" width="200" height="2" fill="var(--border)" />
+        <text x="12" y="56" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; categoryId <tspan font-size="10" fill="var(--pk)">[PK]</tspan></text>
+        <text x="12" y="74" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; categoryName <tspan font-size="10" fill="var(--fg)" opacity="0.7">[UK, NN]</tspan></text>
+        <text x="12" y="92" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; description</text>
+        <text x="12" y="110" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; active <tspan font-size="10" fill="var(--fg)" opacity="0.7">[default true]</tspan></text>
+        <rect x="0" y="128" width="200" height="2" fill="var(--border)" />
+        <text x="12" y="150" font-size="10.5" fill="var(--muted)" font-family="'Inter', sans-serif" dominant-baseline="middle">createdAt, updatedAt</text>
+      </g>
+
+      <!-- MENU_ITEM -->
+      <g transform="translate(40, 300)">
+        <rect x="0" y="0" width="200" height="200" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="2" />
+        <rect x="0" y="0" width="200" height="34" rx="8" fill="var(--accent)" />
+        <text x="10" y="23" font-size="13" font-weight="700" fill="#ffffff" font-family="'Inter', sans-serif" dominant-baseline="middle">MenuItem</text>
+        <rect x="0" y="34" width="200" height="2" fill="var(--border)" />
+        <text x="12" y="56" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; menuItemId <tspan font-size="10" fill="var(--pk)">[PK]</tspan></text>
+        <text x="12" y="74" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; itemCode <tspan font-size="10" fill="var(--fg)" opacity="0.7">[UK, NN]</tspan></text>
+        <text x="12" y="92" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; itemName <tspan font-size="10" fill="var(--fg)" opacity="0.7">[NN]</tspan></text>
+        <text x="12" y="110" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; categoryId <tspan font-size="10" fill="var(--fk)">[FK &rarr; MenuCategory]</tspan></text>
+        <text x="12" y="128" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; price <tspan font-size="10" fill="var(--fg)" opacity="0.7">[DECIMAL, NN]</tspan></text>
+        <text x="12" y="146" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; dietaryLabel</text>
+        <text x="12" y="164" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; availabilityStatus</text>
+        <rect x="0" y="182" width="200" height="2" fill="var(--border)" />
+        <text x="12" y="204" font-size="10.5" fill="var(--muted)" font-family="'Inter', sans-serif" dominant-baseline="middle">createdAt, updatedAt</text>
+      </g>
+
+      <!-- CUSTOMER -->
+      <g transform="translate(300, 80)">
+        <rect x="0" y="0" width="220" height="170" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="2" />
+        <rect x="0" y="0" width="220" height="34" rx="8" fill="var(--accent)" />
+        <text x="10" y="23" font-size="13" font-weight="700" fill="#ffffff" font-family="'Inter', sans-serif" dominant-baseline="middle">Customer</text>
+        <rect x="0" y="34" width="220" height="2" fill="var(--border)" />
+        <text x="12" y="56" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; customerId <tspan font-size="10" fill="var(--pk)">[PK]</tspan></text>
+        <text x="12" y="74" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; customerName <tspan font-size="10" fill="var(--fg)" opacity="0.7">[NN]</tspan></text>
+        <text x="12" y="92" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; phone <tspan font-size="10" fill="var(--fg)" opacity="0.7">[NN]</tspan></text>
+        <text x="12" y="110" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; email</text>
+        <text x="12" y="128" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; notes</text>
+        <rect x="0" y="148" width="220" height="2" fill="var(--border)" />
+        <text x="12" y="170" font-size="10.5" fill="var(--muted)" font-family="'Inter', sans-serif" dominant-baseline="middle">createdAt, updatedAt</text>
+      </g>
+
+      <!-- DINING_TABLE -->
+      <g transform="translate(840, 80)">
+        <rect x="0" y="0" width="200" height="170" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="2" />
+        <rect x="0" y="0" width="200" height="34" rx="8" fill="var(--accent)" />
+        <text x="10" y="23" font-size="13" font-weight="700" fill="#ffffff" font-family="'Inter', sans-serif" dominant-baseline="middle">DiningTable</text>
+        <rect x="0" y="34" width="200" height="2" fill="var(--border)" />
+        <text x="12" y="56" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; tableId <tspan font-size="10" fill="var(--pk)">[PK]</tspan></text>
+        <text x="12" y="74" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; tableNumber <tspan font-size="10" fill="var(--fg)" opacity="0.7">[UK, NN]</tspan></text>
+        <text x="12" y="92" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; seatingCapacity <tspan font-size="10" fill="var(--fg)" opacity="0.7">[NN]</tspan></text>
+        <text x="12" y="110" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; sectionName <tspan font-size="10" fill="var(--fg)" opacity="0.7">[NN]</tspan></text>
+        <text x="12" y="128" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; tableStatus <tspan font-size="10" fill="var(--fg)" opacity="0.7">[default: AVAILABLE]</tspan></text>
+        <rect x="0" y="148" width="200" height="2" fill="var(--border)" />
+        <text x="12" y="170" font-size="10.5" fill="var(--muted)" font-family="'Inter', sans-serif" dominant-baseline="middle">createdAt, updatedAt</text>
+      </g>
+
+      <!-- RESERVATION -->
+      <g transform="translate(560, 300)">
+        <rect x="0" y="0" width="240" height="220" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="2" />
+        <rect x="0" y="0" width="240" height="34" rx="8" fill="var(--accent)" />
+        <text x="10" y="23" font-size="13" font-weight="700" fill="#ffffff" font-family="'Inter', sans-serif" dominant-baseline="middle">Reservation</text>
+        <rect x="0" y="34" width="240" height="2" fill="var(--border)" />
+        <text x="12" y="56" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; reservationId <tspan font-size="10" fill="var(--pk)">[PK]</tspan></text>
+        <text x="12" y="74" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; reservationCode <tspan font-size="10" fill="var(--fg)" opacity="0.7">[UK, NN]</tspan></text>
+        <text x="12" y="92" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; customerId <tspan font-size="10" fill="var(--fk)">[FK &rarr; Customer]</tspan></text>
+        <text x="12" y="110" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; tableId <tspan font-size="10" fill="var(--fk)">[FK &rarr; DiningTable]</tspan></text>
+        <text x="12" y="128" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; reservationDate <tspan font-size="10" fill="var(--fg)" opacity="0.7">[DATE, NN]</tspan></text>
+        <text x="12" y="146" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; startTime / endTime <tspan font-size="10" fill="var(--fg)" opacity="0.7">[TIME, NN]</tspan></text>
+        <text x="12" y="164" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; guestCount <tspan font-size="10" fill="var(--fg)" opacity="0.7">[INT, NN]</tspan></text>
+        <text x="12" y="182" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; status <tspan font-size="10" fill="var(--fg)" opacity="0.7">[default: BOOKED]</tspan></text>
+        <text x="12" y="200" font-size="11.5" fill="var(--fg)" font-family="'Inter', sans-serif" dominant-baseline="middle">&#9679; specialRequest</text>
+        <rect x="0" y="202" width="240" height="2" fill="var(--border)" />
+        <text x="12" y="224" font-size="10.5" fill="var(--muted)" font-family="'Inter', sans-serif" dominant-baseline="middle">createdAt, updatedAt</text>
+      </g>
+
+      <!-- RELATIONSHIPS -->
+      <line x1="140" y1="250" x2="140" y2="300" stroke="var(--line)" stroke-width="2.5" marker-end="url(#crowfoot)" />
+      <text x="132" y="266" font-size="11" font-weight="700" fill="var(--muted)" font-family="'Inter', sans-serif" text-anchor="middle" dominant-baseline="middle">1</text>
+
+      <line x1="520" y1="160" x2="560" y2="300" stroke="var(--line)" stroke-width="2.5" marker-end="url(#crowfoot)" />
+      <text x="510" y="200" font-size="11" font-weight="700" fill="var(--muted)" font-family="'Inter', sans-serif" text-anchor="middle" dominant-baseline="middle">1</text>
+
+      <line x1="840" y1="250" x2="800" y2="300" stroke="var(--line)" stroke-width="2.5" marker-end="url(#crowfoot)" />
+      <text x="848" y="266" font-size="11" font-weight="700" fill="var(--muted)" font-family="'Inter', sans-serif" text-anchor="middle" dominant-baseline="middle">1</text>
+
+      <text x="140" y="284" font-size="10.5" font-weight="600" fill="var(--accent)" font-family="'Inter', sans-serif" text-anchor="middle" dominant-baseline="middle">contains</text>
+      <text x="518" y="218" font-size="10.5" font-weight="600" fill="var(--accent)" font-family="'Inter', sans-serif" text-anchor="middle" dominant-baseline="middle">makes</text>
+      <text x="848" y="284" font-size="10.5" font-weight="600" fill="var(--accent)" font-family="'Inter', sans-serif" text-anchor="middle" dominant-baseline="middle">hosts</text>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch pk"></div><span>Primary Key (PK)</span></div>
+    <div class="legend-item"><div class="legend-swatch fk"></div><span>Foreign Key (FK)</span></div>
+    <div class="legend-item"><div class="legend-swatch line"></div><span>1 : N relationship</span></div>
+  </div>
+
+  <p class="note">All relationships are one-to-many (1:N). One MenuCategory contains many MenuItems; one Customer makes many Reservations; one DiningTable hosts many Reservations at different times. Foreign keys enforce referential integrity via MySQL InnoDB. Protected delete rules are applied in the service layer: a DiningTable or Customer with future Reservations cannot be hard-deleted.</p>
+</main>
+</body>
+</html>

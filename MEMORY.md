@@ -14,6 +14,8 @@
 - [x] Phases.md — 5-phase development plan with tasks and exit criteria
 - [x] design.md — color palette, typography, spacing, components, theme
 - [x] .gitignore — configured (MEMORY.md and Architecture.md are NOT ignored)
+- [x] docs/ER_DIAGRAM.md — Mermaid ER diagram with 1:N relationships and field details
+- [x] docs/er-diagram.html — rendered SVG ER diagram (viewable standalone)
 
 ### In Progress
 - [ ] Phase 1 — Database design & schema (schema.sql not yet created)
