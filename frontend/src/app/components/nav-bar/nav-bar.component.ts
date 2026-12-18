@@ -1,0 +1,46 @@
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+@Component({
+  selector: 'app-nav-bar',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive],
+  template: `
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary);">
+      <div class="container">
+        <a class="navbar-brand" routerLink="/dashboard">
+          <svg class="me-2" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.69.81-6.12-1.46-1.46-4.23-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
+          </svg>
+          Restaurant System
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/menu-categories" routerLinkActive="active">Menu Categories</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/menu-items" routerLinkActive="active">Menu Items</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/dining-tables" routerLinkActive="active">Dining Tables</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/customers" routerLinkActive="active">Customers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/reservations" routerLinkActive="active">Reservations</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  `
+})
+export class NavBarComponent {}
