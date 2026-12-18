@@ -1,0 +1,24 @@
+{
+  "name": "restaurant-system",
+  "version": "1.0.0",
+  "description": "> **Enterprise-grade restaurant operations platform** — built for reception staff, floor managers, and restaurant administrators to manage dining reservations, menu information, table configurations, and customer profiles through a modern Angular frontend and a Spring Boot REST API backed by MySQL.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Akshat-Codez/Restaurant-Table-Reservation-and-Menu-Management-System.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Akshat-Codez/Restaurant-Table-Reservation-and-Menu-Management-System/issues"
+  },
+  "homepage": "https://github.com/Akshat-Codez/Restaurant-Table-Reservation-and-Menu-Management-System#readme"
+}

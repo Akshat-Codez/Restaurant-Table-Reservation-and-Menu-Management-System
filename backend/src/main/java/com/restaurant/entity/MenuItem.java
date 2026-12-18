@@ -1,20 +1,19 @@
 package com.restaurant.entity;
 
-import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "menu_item")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class MenuItem {
 
     @Id
@@ -45,4 +44,132 @@ public class MenuItem {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public MenuItem() {
+    }
+
+    public MenuItem(Integer menuItemId, String itemCode, String itemName, Integer categoryId,
+                    BigDecimal price, String dietaryLabel, String availabilityStatus,
+                    LocalDateTime createdAt, LocalDateTime updatedAt) {
+        this.menuItemId = menuItemId;
+        this.itemCode = itemCode;
+        this.itemName = itemName;
+        this.categoryId = categoryId;
+        this.price = price;
+        this.dietaryLabel = dietaryLabel;
+        this.availabilityStatus = availabilityStatus;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    @PrePersist
+    void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        if (availabilityStatus == null) {
+            availabilityStatus = "AVAILABLE";
+        }
+        if (createdAt == null) {
+            createdAt = now;
+        }
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public Integer getMenuItemId() {
+        return menuItemId;
+    }
+
+    public void setMenuItemId(Integer menuItemId) {
+        this.menuItemId = menuItemId;
+    }
+
+    public String getItemCode() {
+        return itemCode;
+    }
+
+    public void setItemCode(String itemCode) {
+        this.itemCode = itemCode;
+    }
+
+    public String getItemName() {
+        return itemName;
+    }
+
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
+    }
+
+    public Integer getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Integer categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
+    public String getDietaryLabel() {
+        return dietaryLabel;
+    }
+
+    public void setDietaryLabel(String dietaryLabel) {
+        this.dietaryLabel = dietaryLabel;
+    }
+
+    public String getAvailabilityStatus() {
+        return availabilityStatus;
+    }
+
+    public void setAvailabilityStatus(String availabilityStatus) {
+        this.availabilityStatus = availabilityStatus;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof MenuItem other)) {
+            return false;
+        }
+        return menuItemId != null && menuItemId.equals(other.menuItemId);
+    }
+
+    @Override
+    public int hashCode() {
+        return menuItemId == null ? System.identityHashCode(this) : menuItemId.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "MenuItem{menuItemId=" + menuItemId + ", itemCode='" + itemCode + "', itemName='" + itemName
+                + "', price=" + price + ", availabilityStatus='" + availabilityStatus + "'}";
+    }
 }

@@ -6,4 +6,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface MenuCategoryRepository extends JpaRepository<MenuCategory, Integer> {
+
+    boolean existsByCategoryName(String categoryName);
+
+    long countByActiveTrue();
 }
