@@ -1,6 +1,7 @@
 import { Component, input, output, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { StatusBadgeComponent } from '../status-badge/status-badge.component';
 
 export interface ColumnDef {
   key: string;
@@ -13,7 +14,7 @@ export interface ColumnDef {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, StatusBadgeComponent],
   template: `
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
@@ -46,7 +47,7 @@ export interface ColumnDef {
                 </tr>
               </thead>
               <tbody>
-                @for (row of data(); track row.id ?? row[$idKey()]) {
+                @for (row of data(); track row.id ?? row[idKey()]) {
                   <tr>
                     @for (col of columns(); track col.key) {
                       <td>
@@ -194,7 +195,7 @@ export class DataTableComponent {
     // Handle time strings like "14:30:00"
     const parts = value.split(':');
     if (parts.length >= 2) {
-      const hour = parseInt(parts[0], 10);
+      const hour = parseInt(parts[0]!, 10);
       const minute = parts[1];
       const ampm = hour >= 12 ? 'PM' : 'AM';
       const displayHour = hour % 12 || 12;

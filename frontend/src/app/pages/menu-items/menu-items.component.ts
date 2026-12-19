@@ -29,7 +29,7 @@ import { lastValueFrom } from 'rxjs';
             <app-data-table
               [title]="'Menu Items'"
               [columns]="columns"
-              [data]="items"
+              [data]="items()"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"
@@ -79,7 +79,7 @@ import { lastValueFrom } from 'rxjs';
                       <label for="categoryId" class="form-label fw-medium">Category <span class="text-danger">*</span></label>
                       <select class="form-select" id="categoryId" formControlName="categoryId" required>
                         <option value="" disabled>Select category</option>
-                        @for (cat of availableCategories; track cat.categoryId) {
+                        @for (cat of availableCategories(); track cat.categoryId) {
                           <option [value]="cat.categoryId">{{ cat.categoryName }}</option>
                         }
                       </select>
@@ -203,7 +203,7 @@ export class MenuItemsComponent implements OnInit {
     const request: MenuItemRequest = this.itemForm.value;
 
     const operation = this.editingItem
-      ? this.service.update(this.editingItem.menuItemId, request)
+      ? this.service.update(this.editingItem.menuItemId!, request)
       : this.service.create(request);
 
     operation.subscribe({
@@ -238,7 +238,7 @@ export class MenuItemsComponent implements OnInit {
   onDeleteConfirmed(): void {
     if (!this.itemToDelete) return;
 
-    this.service.delete(this.itemToDelete.menuItemId).subscribe({
+    this.service.delete(this.itemToDelete.menuItemId!).subscribe({
       next: () => {
         this.loadItemsAndCategories();
         this.showDeleteDialog = false;

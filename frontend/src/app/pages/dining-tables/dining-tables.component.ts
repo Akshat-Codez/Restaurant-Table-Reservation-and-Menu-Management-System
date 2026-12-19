@@ -27,7 +27,7 @@ import { lastValueFrom } from 'rxjs';
             <app-data-table
               [title]="'Dining Tables'"
               [columns]="columns"
-              [data]="tables"
+              [data]="tables()"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"
@@ -162,7 +162,7 @@ export class DiningTablesComponent implements OnInit {
     const request: DiningTableRequest = this.tableForm.value;
 
     const operation = this.editingTable
-      ? this.service.update(this.editingTable.diningTableId, request)
+      ? this.service.update(this.editingTable.diningTableId!, request)
       : this.service.create(request);
 
     operation.subscribe({
@@ -195,7 +195,7 @@ export class DiningTablesComponent implements OnInit {
   onDeleteConfirmed(): void {
     if (!this.editingTable) return;
 
-    this.service.delete(this.editingTable.diningTableId).subscribe({
+    this.service.delete(this.editingTable.diningTableId!).subscribe({
       next: () => {
         this.loadTables();
         this.showDeleteDialog = false;

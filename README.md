@@ -109,8 +109,11 @@ restaurant-system/
 │   │   ├── exception/          # Global exception handling
 │   │   └── config/             # App configuration
 │   ├── src/main/resources/
-│   │   ├── application.properties
-│   │   └── schema.sql          # MySQL schema + sample data
+│   │   ├── application.properties          # Production MySQL config
+│   │   ├── application-dev.properties      # Dev H2 in-memory config
+│   │   ├── schema.sql                      # Production MySQL schema
+│   │   ├── schema-dev.sql                  # H2-compatible dev schema
+│   │   └── seed-data.sql                   # Seed data for dev mode
 │   └── pom.xml
 ├── frontend/                   # Angular application
 │   ├── src/app/
@@ -121,6 +124,7 @@ restaurant-system/
 │   │   └── app-routing.module.ts
 │   ├── package.json
 │   └── angular.json
+├── run-dev.ps1                 # Dev launcher script (repo root)
 ├── docs/
 │   ├── PRD.md                  # Product requirements
 │   ├── Architecture.md         # System architecture
@@ -138,22 +142,52 @@ restaurant-system/
 
 ### Prerequisites
 
-- JDK 17 or 21
-- Maven 3.8+
-- Node.js 18+ and Angular CLI
-- MySQL Server 8.0+
+- JDK 26 (at `C:\Program Files\Java\jdk-26.0.2`)
+- Maven (wrapper provided via `~\.m2\wrapper\dists\apache-maven-3.10.2\`)
+- Node.js 18+ and npm
+- MySQL Server 8.0+ (production only — not needed for dev mode)
 - MySQL Workbench (optional, for DB inspection)
 - Postman (for API testing)
 
-### Backend Setup
+### Quick Start — Dev Mode (H2 in-memory, no MySQL required)
+
+From the repo root (`C:\Users\aksha\freellmapi\`):
+
+```powershell
+.\run-dev.ps1
+```
+
+This starts:
+- **Backend:** Spring Boot on `http://localhost:8080` (H2 in-memory, MySQL compatibility mode)
+- **Frontend:** Angular on `http://localhost:4200`
+- **H2 Console:** `http://localhost:8080/h2-console`
+
+Seed data loads automatically. Schema + data are in `backend/src/main/resources/schema-dev.sql` and `seed-data.sql`.
+
+### Manual Start — Two Terminals
+
+**Terminal 1 — Backend:**
+```powershell
+cd C:\Users\aksha\freellmapi\restaurant-system\backend
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-26.0.2"
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+**Terminal 2 — Frontend:**
+```powershell
+cd C:\Users\aksha\freellmapi\restaurant-system\frontend
+npm start
+```
+
+Open **http://localhost:4200** in your browser.
+
+### Production Mode (MySQL)
 
 ```bash
 cd backend
 # Configure MySQL credentials in src/main/resources/application.properties
 ./mvnw spring-boot:run
 ```
-
-The API will be available at `http://localhost:8080/api`.
 
 ### Frontend Setup
 

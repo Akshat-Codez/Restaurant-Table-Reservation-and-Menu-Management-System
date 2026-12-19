@@ -58,12 +58,16 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "buildTarget": "restaurant-frontend:build",
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
-              "browserTarget": "restaurant-frontend:build:production"
+              "buildTarget": "restaurant-frontend:build:production"
             },
             "development": {
-              "browserTarget": "restaurant-frontend:build:development"
+              "buildTarget": "restaurant-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"
