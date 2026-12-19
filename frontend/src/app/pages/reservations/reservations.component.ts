@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ReservationService } from '../../services/reservation.service';
 import { Reservation, ReservationRequest, AvailabilityCheck, AvailabilityResponse } from '../../models/reservation.model';
+import { DiningTable } from '../../models/dining-table.model';
 import { DataTableComponent, ColumnDef } from '../../components/data-table/data-table.component';
 import { ConfirmationDialogComponent } from '../../components/confirmation-dialog/confirmation-dialog.component';
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
@@ -27,7 +28,7 @@ import { lastValueFrom } from 'rxjs';
             <app-data-table
               [title]="'Reservations'"
               [columns]="columns"
-              [data]="reservations"
+              [data]="reservations()"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"
@@ -69,7 +70,7 @@ import { lastValueFrom } from 'rxjs';
                       <label for="diningTableId" class="form-label fw-medium">Table <span class="text-danger">*</span></label>
                       <select class="form-select" id="diningTableId" formControlName="diningTableId" required>
                         <option value="" disabled>Select table</option>
-                        @for (table of availableTables; track table.diningTableId) {
+                        @for (table of availableTables(); track table.diningTableId) {
                           <option [value]="table.diningTableId">{{ 'Table ' + table.tableNumber }}</option>
                         }
                       </select>
@@ -210,7 +211,7 @@ export class ReservationsComponent implements OnInit {
     const request: ReservationRequest = this.reservationForm.value;
 
     const operation = this.editingReservation
-      ? this.service.update(this.editingReservation.reservationId, request)
+      ? this.service.update(this.editingReservation.reservationId!, request)
       : this.service.create(request);
 
     operation.subscribe({
@@ -245,7 +246,7 @@ export class ReservationsComponent implements OnInit {
   onDeleteConfirmed(): void {
     if (!this.editingReservation) return;
 
-    this.service.delete(this.editingReservation.reservationId).subscribe({
+    this.service.delete(this.editingReservation.reservationId!).subscribe({
       next: () => {
         this.loadReservationsAndTables();
         this.showDeleteDialog = false;

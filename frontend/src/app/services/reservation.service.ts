@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Reservation, ReservationRequest, AvailabilityCheck, AvailabilityResponse } from '../models/reservation.model';
+import { DiningTable } from '../models/dining-table.model';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
@@ -24,6 +25,10 @@ export class ReservationService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  getByDate(date: string): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`${this.baseUrl}/by-date?date=${date}`);
   }
 
   getAvailability(): Observable<{ availableTables: DiningTable[] }> {

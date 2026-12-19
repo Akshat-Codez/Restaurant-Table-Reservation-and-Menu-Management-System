@@ -135,11 +135,11 @@ The project is divided into **five phases**. Each phase has clear deliverables, 
 - [ ] Add `schema.sql` with sample data
 - [ ] Add Postman collection JSON
 - [ ] Add API endpoint summary
-- [ ] Push to GitHub repository
-- [ ] Prepare ZIP submission (alternative to GitHub link)
+- [ ] Prepare local submission (do NOT push to GitHub)
+- [ ] Prepare ZIP submission
 
 ### Deliverables
-- Complete GitHub repository
+- Complete local repository (do NOT push to GitHub)
 - README with all required sections
 - `MEMORY.md` updated with final status
 

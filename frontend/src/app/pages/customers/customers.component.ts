@@ -27,7 +27,7 @@ import { lastValueFrom } from 'rxjs';
             <app-data-table
               [title]="'Customers'"
               [columns]="columns"
-              [data]="customers"
+              [data]="customers()"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"
@@ -178,7 +178,7 @@ export class CustomersComponent implements OnInit {
     const request: CustomerRequest = this.customerForm.value;
 
     const operation = this.editingCustomer
-      ? this.service.update(this.editingCustomer.customerId, request)
+      ? this.service.update(this.editingCustomer.customerId!, request)
       : this.service.create(request);
 
     operation.subscribe({
@@ -212,7 +212,7 @@ export class CustomersComponent implements OnInit {
   onDeleteConfirmed(): void {
     if (!this.editingCustomer) return;
 
-    this.service.delete(this.editingCustomer.customerId).subscribe({
+    this.service.delete(this.editingCustomer.customerId!).subscribe({
       next: () => {
         this.loadCustomers();
         this.showDeleteDialog = false;

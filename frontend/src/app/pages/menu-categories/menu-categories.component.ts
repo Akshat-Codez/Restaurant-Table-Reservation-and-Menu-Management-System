@@ -26,7 +26,7 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
             <app-data-table
               [title]="'Menu Categories'"
               [columns]="columns"
-              [data]="categories"
+              [data]="categories()"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"

@@ -121,10 +121,10 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                       <tbody>
                         @for (res of todayReservations; track res.reservationId) {
                           <tr>
-                            <td>{{ formatTime(res.startTime) }} - {{ formatTime(res.endTime) }}</td>
+                            <td>{{ formatTime(res.reservationTime || '') }}</td>
                             <td>{{ res.customerName }}</td>
                             <td>{{ res.tableNumber }}</td>
-                            <td>{{ res.guestCount }}</td>
+                            <td>{{ res.partySize }}</td>
                             <td><app-status-badge [status]="res.status" type="reservation" /></td>
                           </tr>
                         }
@@ -153,18 +153,16 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                       <thead>
                         <tr>
                           <th>Table</th>
-                          <th>Section</th>
                           <th>Capacity</th>
                           <th>Status</th>
                         </tr>
                       </thead>
                       <tbody>
-                        @for (table of tables; track table.tableId) {
+                        @for (table of tables; track table.diningTableId) {
                           <tr>
                             <td>{{ table.tableNumber }}</td>
-                            <td>{{ table.sectionName }}</td>
-                            <td>{{ table.seatingCapacity }}</td>
-                            <td><app-status-badge [status]="table.tableStatus" type="table" /></td>
+                            <td>{{ table.capacity }}</td>
+                            <td><app-status-badge [status]="table.status" type="table" /></td>
                           </tr>
                         }
                       </tbody>
@@ -201,7 +199,7 @@ export class DashboardComponent implements OnInit {
     const today = new Date().toISOString().split('T')[0];
 
     this.loadingReservations = true;
-    this.reservationService.getByDate(today).subscribe({
+    this.reservationService.getByDate(today!).subscribe({
       next: (reservations) => {
         this.todayReservations = reservations;
         this.loadingReservations = false;
@@ -215,7 +213,7 @@ export class DashboardComponent implements OnInit {
     this.diningTableService.getAll().subscribe({
       next: (tables) => {
         this.tables = tables;
-        this.occupiedTables = tables.filter(t => t.tableStatus === 'OCCUPIED' || t.tableStatus === 'RESERVED').length;
+        this.occupiedTables = tables.filter(t => t.status === 'OCCUPIED' || t.status === 'RESERVED').length;
         this.loadingTables = false;
       },
       error: () => {
@@ -238,7 +236,7 @@ export class DashboardComponent implements OnInit {
     if (!time) return '';
     const parts = time.split(':');
     if (parts.length >= 2) {
-      const hour = parseInt(parts[0], 10);
+      const hour = parseInt(parts[0]!, 10);
       const minute = parts[1];
       const ampm = hour >= 12 ? 'PM' : 'AM';
       const displayHour = hour % 12 || 12;
