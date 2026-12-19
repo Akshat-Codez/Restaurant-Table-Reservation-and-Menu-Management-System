@@ -42,7 +42,7 @@ public class ReservationService {
     @Transactional(readOnly = true)
     public List<ReservationDTO> findAll() {
         return reservationRepository.findAll().stream()
-                .map(ReservationDTO::from)
+                .map(this::toDto)
                 .toList();
     }
 
@@ -50,13 +50,13 @@ public class ReservationService {
     public ReservationDTO findById(Integer reservationId) {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation not found with id: " + reservationId));
-        return ReservationDTO.from(reservation);
+        return toDto(reservation);
     }
 
     @Transactional(readOnly = true)
     public List<ReservationDTO> findByDate(LocalDate date) {
         return reservationRepository.findByReservationDateOrderByStartTimeAsc(date).stream()
-                .map(ReservationDTO::from)
+                .map(this::toDto)
                 .toList();
     }
 
@@ -75,7 +75,7 @@ public class ReservationService {
                 .findByTableIdAndReservationDateAndStatusNot(tableId, date, STATUS_CANCELLED)
                 .stream()
                 .filter(reservation -> overlaps(reservation, startTime, endTime))
-                .map(ReservationDTO::from)
+                .map(this::toDto)
                 .toList();
     }
 
@@ -85,7 +85,7 @@ public class ReservationService {
         applyRequest(reservation, request);
         validateAvailability(reservation, null);
         reservationRepository.save(reservation);
-        return ReservationDTO.from(reservation);
+        return toDto(reservation);
     }
 
     @Transactional
@@ -98,7 +98,7 @@ public class ReservationService {
         applyRequest(reservation, request);
         validateAvailability(reservation, reservationId);
         reservationRepository.save(reservation);
-        return ReservationDTO.from(reservation);
+        return toDto(reservation);
     }
 
     @Transactional
@@ -117,7 +117,7 @@ public class ReservationService {
         }
         reservation.setStatus(newStatus);
         reservationRepository.save(reservation);
-        return ReservationDTO.from(reservation);
+        return toDto(reservation);
     }
 
     @Transactional
@@ -263,5 +263,18 @@ public class ReservationService {
 
     private boolean isTodayOrFuture(LocalDate date) {
         return !date.isBefore(LocalDate.now());
+    }
+
+    private ReservationDTO toDto(Reservation reservation) {
+        ReservationDTO dto = ReservationDTO.from(reservation);
+        if (reservation.getCustomerId() != null) {
+            customerRepository.findById(reservation.getCustomerId())
+                    .ifPresent(c -> dto.setCustomerName(c.getCustomerName()));
+        }
+        if (reservation.getTableId() != null) {
+            diningTableRepository.findById(reservation.getTableId())
+                    .ifPresent(t -> dto.setTableNumber(t.getTableNumber()));
+        }
+        return dto;
     }
 }

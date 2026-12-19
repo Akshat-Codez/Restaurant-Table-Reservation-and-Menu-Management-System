@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Reservation, ReservationRequest, AvailabilityCheck, AvailabilityResponse } from '../models/reservation.model';
-import { DiningTable } from '../models/dining-table.model';
-import { Observable, of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { Reservation, ReservationRequest } from '../models/reservation.model';
+import { handleApiError } from './api-error.util';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
@@ -12,26 +12,40 @@ export class ReservationService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Reservation[]> {
-    return this.http.get<Reservation[]>(this.baseUrl);
+    return this.http.get<Reservation[]>(this.baseUrl).pipe(catchError(handleApiError));
   }
 
-  create(request: ReservationRequest): Observable<Reservation> {
-    return this.http.post<Reservation>(this.baseUrl, request);
-  }
-
-  update(id: number, request: ReservationRequest): Observable<Reservation> {
-    return this.http.put<Reservation>(`${this.baseUrl}/${id}`, request);
-  }
-
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  getById(id: number): Observable<Reservation> {
+    return this.http.get<Reservation>(`${this.baseUrl}/${id}`).pipe(catchError(handleApiError));
   }
 
   getByDate(date: string): Observable<Reservation[]> {
-    return this.http.get<Reservation[]>(`${this.baseUrl}/by-date?date=${date}`);
+    const params = new HttpParams().set('date', date);
+    return this.http.get<Reservation[]>(`${this.baseUrl}/by-date`, { params }).pipe(catchError(handleApiError));
   }
 
-  getAvailability(): Observable<{ availableTables: DiningTable[] }> {
-    return this.http.get<{ availableTables: DiningTable[] }>(`${this.baseUrl}/availability`);
+  checkAvailability(tableId: number, date: string, startTime: string, endTime: string): Observable<Reservation[]> {
+    const params = new HttpParams()
+      .set('tableId', tableId)
+      .set('date', date)
+      .set('startTime', startTime)
+      .set('endTime', endTime);
+    return this.http.get<Reservation[]>(`${this.baseUrl}/availability`, { params }).pipe(catchError(handleApiError));
+  }
+
+  create(request: ReservationRequest): Observable<Reservation> {
+    return this.http.post<Reservation>(this.baseUrl, request).pipe(catchError(handleApiError));
+  }
+
+  update(id: number, request: ReservationRequest): Observable<Reservation> {
+    return this.http.put<Reservation>(`${this.baseUrl}/${id}`, request).pipe(catchError(handleApiError));
+  }
+
+  changeStatus(id: number, status: string): Observable<Reservation> {
+    return this.http.put<Reservation>(`${this.baseUrl}/${id}/status`, { status }).pipe(catchError(handleApiError));
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`).pipe(catchError(handleApiError));
   }
 }

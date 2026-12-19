@@ -1,18 +1,16 @@
 export interface DiningTable {
-  diningTableId?: number;
-  tableNumber: number;
-  capacity: number;
-  status: string;
+  tableId?: number;
+  tableNumber: string;
+  seatingCapacity: number;
+  sectionName: string;
+  tableStatus: 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'MAINTENANCE' | string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface DiningTableRequest {
-  tableNumber: number;
-  capacity: number;
-  status: string;
-}
-
-export interface DiningTableResponse {
-  success: boolean;
-  data?: DiningTable;
-  message?: string;
+  tableNumber: string;
+  seatingCapacity: number;
+  sectionName: string;
+  tableStatus: string;
 }

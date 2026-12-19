@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MenuCategoryService } from '../../services/menu-category.service';
 import { MenuCategory, MenuCategoryRequest } from '../../models/menu-category.model';
 import { DataTableComponent, ColumnDef } from '../../components/data-table/data-table.component';
@@ -10,30 +10,47 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
 @Component({
   selector: 'app-menu-categories',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DataTableComponent, ConfirmationDialogComponent, StatusBadgeComponent],
+  imports: [CommonModule, ReactiveFormsModule, DataTableComponent, ConfirmationDialogComponent, StatusBadgeComponent],
   template: `
     <div class="container-fluid py-4">
       <div class="page-header">
         <div class="container">
           <h1 class="page-title">Menu Categories</h1>
-          <p class="text-muted mb-0">Manage menu categories</p>
+          <p class="text-muted mb-0">Manage menu categories and active status</p>
         </div>
       </div>
 
       <div class="container">
-        <div class="row">
+        @if (errorMessage) {
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+          </div>
+        }
+
+        <div class="row g-4">
           <div class="col-lg-8">
             <app-data-table
               [title]="'Menu Categories'"
               [columns]="columns"
-              [data]="categories()"
+              [data]="pagedCategories()"
+              [idKey]="'categoryId'"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"
-              [pageSize]="10"
-              [totalItems]="totalItems"
+              [pageSize]="pageSize"
+              [page]="currentPage()"
+              [totalItems]="filteredCategories().length"
+              [showDetails]="true"
               [showEdit]="true"
               [showDelete]="true"
+              (details)="onDetails($event)"
               (edit)="onEdit($event)"
               (delete)="onDeleteConfirm($event)"
               (searchChange)="onSearch($event)"
@@ -54,8 +71,14 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                   <div class="mb-3">
                     <label for="categoryName" class="form-label fw-medium">Category Name <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="categoryName" formControlName="categoryName" placeholder="e.g., Starters, Main Course">
-                    @if (categoryForm.get('categoryName')?.invalid && categoryForm.get('categoryName')?.touched) {
-                      <div class="text-danger small mt-1">Category name is required</div>
+                    @if (categoryForm.get('categoryName')?.touched && categoryForm.get('categoryName')?.errors) {
+                      <div class="text-danger small mt-1">
+                        @if (categoryForm.get('categoryName')?.errors?.['required']) {
+                          Category name is required
+                        } @else if (categoryForm.get('categoryName')?.errors?.['maxlength']) {
+                          Category name cannot exceed 100 characters
+                        }
+                      </div>
                     }
                   </div>
 
@@ -83,6 +106,21 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                 </form>
               </div>
             </div>
+
+            @if (selectedCategory) {
+              <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h6 class="mb-0">Category Details</h6>
+                  <button class="btn-close" (click)="selectedCategory = null"></button>
+                </div>
+                <div class="card-body small">
+                  <p class="mb-1"><strong>ID:</strong> {{ selectedCategory.categoryId }}</p>
+                  <p class="mb-1"><strong>Name:</strong> {{ selectedCategory.categoryName }}</p>
+                  <p class="mb-1"><strong>Description:</strong> {{ selectedCategory.description || '—' }}</p>
+                  <p class="mb-0"><strong>Status:</strong> <app-status-badge [status]="selectedCategory.active" /></p>
+                </div>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -104,24 +142,43 @@ export class MenuCategoriesComponent implements OnInit {
   private fb = inject(FormBuilder);
 
   categories = signal<MenuCategory[]>([]);
+  searchTerm = signal('');
+  currentPage = signal(1);
+  readonly pageSize = 10;
+
+  filteredCategories = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) return this.categories();
+    return this.categories().filter(c =>
+      c.categoryName.toLowerCase().includes(term) ||
+      (c.description || '').toLowerCase().includes(term)
+    );
+  });
+
+  pagedCategories = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredCategories().slice(start, start + this.pageSize);
+  });
+
   loading = false;
   submitting = false;
-  totalItems = 0;
-  currentPage = 1;
-  searchTerm = '';
+  errorMessage = '';
+  successMessage = '';
   editingCategory: MenuCategory | null = null;
-  showDeleteDialog = false;
+  selectedCategory: MenuCategory | null = null;
   categoryToDelete: MenuCategory | null = null;
+  showDeleteDialog = false;
 
   columns: ColumnDef[] = [
     { key: 'categoryId', header: 'ID', type: 'number', width: '60px' },
     { key: 'categoryName', header: 'Name' },
     { key: 'description', header: 'Description' },
     { key: 'active', header: 'Status', type: 'status', width: '100px' },
+    { key: 'actions', header: 'Actions', type: 'actions', width: '130px' }
   ];
 
   categoryForm: FormGroup = this.fb.group({
-    categoryName: ['', Validators.required],
+    categoryName: ['', [Validators.required, Validators.maxLength(100)]],
     description: [''],
     active: [true]
   });
@@ -135,19 +192,24 @@ export class MenuCategoriesComponent implements OnInit {
     this.service.getAll().subscribe({
       next: (data) => {
         this.categories.set(data);
-        this.totalItems = data.length;
         this.loading = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.loading = false;
       }
     });
   }
 
   onSubmit(): void {
-    if (this.categoryForm.invalid) return;
+    if (this.categoryForm.invalid) {
+      this.categoryForm.markAllAsTouched();
+      return;
+    }
 
     this.submitting = true;
+    this.errorMessage = '';
+    this.successMessage = '';
     const request: MenuCategoryRequest = this.categoryForm.value;
 
     const operation = this.editingCategory
@@ -156,14 +218,20 @@ export class MenuCategoriesComponent implements OnInit {
 
     operation.subscribe({
       next: () => {
+        this.successMessage = this.editingCategory ? 'Category updated.' : 'Category created.';
         this.loadCategories();
         this.resetForm();
         this.submitting = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.submitting = false;
       }
     });
+  }
+
+  onDetails(category: MenuCategory): void {
+    this.selectedCategory = category;
   }
 
   onEdit(category: MenuCategory): void {
@@ -182,14 +250,18 @@ export class MenuCategoriesComponent implements OnInit {
 
   onDeleteConfirmed(): void {
     if (!this.categoryToDelete) return;
+    this.errorMessage = '';
+    this.successMessage = '';
 
     this.service.delete(this.categoryToDelete.categoryId).subscribe({
       next: () => {
+        this.successMessage = 'Category deleted.';
         this.loadCategories();
         this.showDeleteDialog = false;
         this.categoryToDelete = null;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.showDeleteDialog = false;
         this.categoryToDelete = null;
       }
@@ -202,12 +274,11 @@ export class MenuCategoriesComponent implements OnInit {
   }
 
   onSearch(term: string): void {
-    this.searchTerm = term;
-    // For simplicity, filtering is done client-side in this example
-    // In a real app, you'd make an API call with the search term
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
   }
 
   onPageChange(page: number): void {
-    this.currentPage = page;
+    this.currentPage.set(page);
   }
 }

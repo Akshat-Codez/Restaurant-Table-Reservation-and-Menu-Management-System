@@ -1,40 +1,55 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CustomerService } from '../../services/customer.service';
 import { Customer, CustomerRequest } from '../../models/customer.model';
 import { DataTableComponent, ColumnDef } from '../../components/data-table/data-table.component';
 import { ConfirmationDialogComponent } from '../../components/confirmation-dialog/confirmation-dialog.component';
-import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
-import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DataTableComponent, ConfirmationDialogComponent, StatusBadgeComponent],
+  imports: [CommonModule, ReactiveFormsModule, DataTableComponent, ConfirmationDialogComponent],
   template: `
     <div class="container-fluid py-4">
       <div class="page-header">
         <div class="container">
           <h1 class="page-title">Customers</h1>
-          <p class="text-muted mb-0">Manage customers</p>
+          <p class="text-muted mb-0">Register and maintain guest profiles</p>
         </div>
       </div>
 
       <div class="container">
-        <div class="row">
+        @if (errorMessage) {
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+          </div>
+        }
+
+        <div class="row g-4">
           <div class="col-lg-8">
             <app-data-table
               [title]="'Customers'"
               [columns]="columns"
-              [data]="customers()"
+              [data]="pagedCustomers()"
+              [idKey]="'customerId'"
               [loading]="loading"
               [searchable]="true"
               [paginationEnabled]="true"
-              [pageSize]="10"
-              [totalItems]="totalItems"
+              [pageSize]="pageSize"
+              [page]="currentPage()"
+              [totalItems]="filteredCustomers().length"
+              [showDetails]="true"
               [showEdit]="true"
               [showDelete]="true"
+              (details)="onDetails($event)"
               (edit)="onEdit($event)"
               (delete)="onDeleteConfirm($event)"
               (searchChange)="onSearch($event)"
@@ -53,44 +68,44 @@ import { lastValueFrom } from 'rxjs';
               <div class="card-body">
                 <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
                   <div class="mb-3">
-                    <label for="firstName" class="form-label fw-medium">First Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="firstName" formControlName="firstName" placeholder="e.g., John">
-                    @if (customerForm.get('firstName')?.invalid && customerForm.get('firstName')?.touched) {
-                      <div class="text-danger small mt-1">First name is required</div>
+                    <label for="customerName" class="form-label fw-medium">Customer Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="customerName" formControlName="customerName" placeholder="e.g., Alice Johnson">
+                    @if (customerForm.get('customerName')?.touched && customerForm.get('customerName')?.errors) {
+                      <div class="text-danger small mt-1">
+                        @if (customerForm.get('customerName')?.errors?.['required']) {
+                          Customer name is required
+                        } @else if (customerForm.get('customerName')?.errors?.['maxlength']) {
+                          Name cannot exceed 150 characters
+                        }
+                      </div>
                     }
                   </div>
 
                   <div class="mb-3">
-                    <label for="lastName" class="form-label fw-medium">Last Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="lastName" formControlName="lastName" placeholder="e.g., Doe">
-                    @if (customerForm.get('lastName')?.invalid && customerForm.get('lastName')?.touched) {
-                      <div class="text-danger small mt-1">Last name is required</div>
-                    }
-                  </div>
-
-                  <div class="mb-3">
-                    <label for="email" class="form-label fw-medium">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control" id="email" formControlName="email" placeholder="e.g., john.doe@example.com">
-                    @if (customerForm.get('email')?.invalid && customerForm.get('email')?.touched) {
-                      <div class="text-danger small mt-1">Email is required</div>
-                    }
-                  </div>
-
-                  <div class="mb-3">
-                    <label for="phone" class="form-label fw-medium">Phone</label>
+                    <label for="phone" class="form-label fw-medium">Phone <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="phone" formControlName="phone" placeholder="e.g., +1-555-0123">
+                    @if (customerForm.get('phone')?.touched && customerForm.get('phone')?.errors) {
+                      <div class="text-danger small mt-1">
+                        @if (customerForm.get('phone')?.errors?.['required']) {
+                          Phone number is required
+                        } @else if (customerForm.get('phone')?.errors?.['pattern']) {
+                          Enter a valid phone number (7–30 digits, +, -, or spaces)
+                        }
+                      </div>
+                    }
                   </div>
 
                   <div class="mb-3">
-                    <label for="status" class="form-label fw-medium">Status <span class="text-danger">*</span></label>
-                    <select class="form-select" id="status" formControlName="status" required>
-                      <option value="" disabled>Select status</option>
-                      <option value="ACTIVE">Active</option>
-                      <option value="INACTIVE">Inactive</option>
-                    </select>
-                    @if (customerForm.get('status')?.invalid && customerForm.get('status')?.touched) {
-                      <div class="text-danger small mt-1">Status is required</div>
+                    <label for="email" class="form-label fw-medium">Email</label>
+                    <input type="email" class="form-control" id="email" formControlName="email" placeholder="e.g., alice@example.com">
+                    @if (customerForm.get('email')?.touched && customerForm.get('email')?.errors) {
+                      <div class="text-danger small mt-1">Please enter a valid email address</div>
                     }
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea class="form-control" id="notes" formControlName="notes" rows="3" placeholder="e.g., Allergies, seating preferences"></textarea>
                   </div>
 
                   <div class="d-flex gap-2">
@@ -107,6 +122,22 @@ import { lastValueFrom } from 'rxjs';
                 </form>
               </div>
             </div>
+
+            @if (selectedCustomer) {
+              <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h6 class="mb-0">Customer Details</h6>
+                  <button class="btn-close" (click)="selectedCustomer = null"></button>
+                </div>
+                <div class="card-body small">
+                  <p class="mb-1"><strong>ID:</strong> {{ selectedCustomer.customerId }}</p>
+                  <p class="mb-1"><strong>Name:</strong> {{ selectedCustomer.customerName }}</p>
+                  <p class="mb-1"><strong>Phone:</strong> {{ selectedCustomer.phone }}</p>
+                  <p class="mb-1"><strong>Email:</strong> {{ selectedCustomer.email || '—' }}</p>
+                  <p class="mb-0"><strong>Notes:</strong> {{ selectedCustomer.notes || '—' }}</p>
+                </div>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -114,7 +145,7 @@ import { lastValueFrom } from 'rxjs';
       <app-confirmation-dialog
         [isOpen]="showDeleteDialog"
         title="Delete Customer"
-        [message]="'Are you sure you want to delete customer ' + (editingCustomer?.firstName || 'this') + ' ' + (editingCustomer?.lastName || '') + '?'"
+        [message]="'Are you sure you want to delete customer ' + (customerToDelete?.customerName || '') + '?'"
         confirmText="Delete"
         cancelText="Cancel"
         (confirm)="onDeleteConfirmed()"
@@ -128,29 +159,48 @@ export class CustomersComponent implements OnInit {
   private fb = inject(FormBuilder);
 
   customers = signal<Customer[]>([]);
+  searchTerm = signal('');
+  currentPage = signal(1);
+  readonly pageSize = 10;
+
+  filteredCustomers = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) return this.customers();
+    return this.customers().filter(c =>
+      c.customerName.toLowerCase().includes(term) ||
+      c.phone.toLowerCase().includes(term) ||
+      (c.email || '').toLowerCase().includes(term)
+    );
+  });
+
+  pagedCustomers = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredCustomers().slice(start, start + this.pageSize);
+  });
+
   loading = false;
   submitting = false;
-  totalItems = 0;
-  currentPage = 1;
-  searchTerm = '';
+  errorMessage = '';
+  successMessage = '';
   editingCustomer: Customer | null = null;
+  selectedCustomer: Customer | null = null;
+  customerToDelete: Customer | null = null;
   showDeleteDialog = false;
 
   columns: ColumnDef[] = [
     { key: 'customerId', header: 'ID', type: 'number', width: '60px' },
-    { key: 'firstName', header: 'First Name' },
-    { key: 'lastName', header: 'Last Name' },
-    { key: 'email', header: 'Email' },
+    { key: 'customerName', header: 'Name' },
     { key: 'phone', header: 'Phone' },
-    { key: 'status', header: 'Status', width: '100px' },
+    { key: 'email', header: 'Email' },
+    { key: 'notes', header: 'Notes' },
+    { key: 'actions', header: 'Actions', type: 'actions', width: '130px' }
   ];
 
   customerForm: FormGroup = this.fb.group({
-    firstName: ['', Validators.required],
-    lastName: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    phone: [''],
-    status: ['ACTIVE', Validators.required]
+    customerName: ['', [Validators.required, Validators.maxLength(150)]],
+    phone: ['', [Validators.required, Validators.pattern(/^[+0-9()\-\s]{7,30}$/)]],
+    email: ['', [Validators.email, Validators.maxLength(150)]],
+    notes: ['']
   });
 
   ngOnInit(): void {
@@ -162,19 +212,24 @@ export class CustomersComponent implements OnInit {
     this.service.getAll().subscribe({
       next: (data) => {
         this.customers.set(data);
-        this.totalItems = data.length;
         this.loading = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.loading = false;
       }
     });
   }
 
   onSubmit(): void {
-    if (this.customerForm.invalid) return;
+    if (this.customerForm.invalid) {
+      this.customerForm.markAllAsTouched();
+      return;
+    }
 
     this.submitting = true;
+    this.errorMessage = '';
+    this.successMessage = '';
     const request: CustomerRequest = this.customerForm.value;
 
     const operation = this.editingCustomer
@@ -183,60 +238,68 @@ export class CustomersComponent implements OnInit {
 
     operation.subscribe({
       next: () => {
+        this.successMessage = this.editingCustomer ? 'Customer updated.' : 'Customer added.';
         this.loadCustomers();
         this.resetForm();
         this.submitting = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.submitting = false;
       }
     });
   }
 
+  onDetails(item: Customer): void {
+    this.selectedCustomer = item;
+  }
+
   onEdit(item: Customer): void {
     this.editingCustomer = item;
     this.customerForm.patchValue({
-      firstName: item.firstName || '',
-      lastName: item.lastName || '',
+      customerName: item.customerName,
+      phone: item.phone,
       email: item.email || '',
-      phone: item.phone || '',
-      status: item.status || 'ACTIVE'
+      notes: item.notes || ''
     });
   }
 
   onDeleteConfirm(item: Customer): void {
-    this.editingCustomer = item;
+    this.customerToDelete = item;
     this.showDeleteDialog = true;
   }
 
   onDeleteConfirmed(): void {
-    if (!this.editingCustomer) return;
+    if (!this.customerToDelete) return;
+    this.errorMessage = '';
+    this.successMessage = '';
 
-    this.service.delete(this.editingCustomer.customerId!).subscribe({
+    this.service.delete(this.customerToDelete.customerId!).subscribe({
       next: () => {
+        this.successMessage = 'Customer deleted.';
         this.loadCustomers();
         this.showDeleteDialog = false;
-        this.editingCustomer = null;
+        this.customerToDelete = null;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.showDeleteDialog = false;
-        this.editingCustomer = null;
+        this.customerToDelete = null;
       }
     });
   }
 
   resetForm(): void {
     this.editingCustomer = null;
-    this.customerForm.reset({
-      status: 'ACTIVE'
-    });
+    this.customerForm.reset();
   }
 
   onSearch(term: string): void {
-    this.searchTerm = term;
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
   }
 
   onPageChange(page: number): void {
-    this.currentPage = page;
+    this.currentPage.set(page);
   }
 }

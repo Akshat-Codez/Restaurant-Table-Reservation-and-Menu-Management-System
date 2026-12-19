@@ -1,25 +1,21 @@
 export interface MenuItem {
   menuItemId?: number;
-  itemName: string;
   itemCode: string;
-  categoryId: number | null;
+  itemName: string;
+  categoryId: number;
+  categoryName?: string;
   price: number;
   dietaryLabel?: string | null;
-  availabilityStatus: string;
-  categoryName?: string;
+  availabilityStatus: 'AVAILABLE' | 'UNAVAILABLE' | string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface MenuItemRequest {
-  itemName: string;
   itemCode: string;
+  itemName: string;
   categoryId: number;
   price: number;
   dietaryLabel?: string | null;
   availabilityStatus?: string;
-}
-
-export interface MenuItemResponse {
-  success: boolean;
-  data?: MenuItem;
-  message?: string;
 }

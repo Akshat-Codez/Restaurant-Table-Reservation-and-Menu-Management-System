@@ -1,39 +1,27 @@
 export interface Reservation {
   reservationId?: number;
-  customerName: string;
-  partySize: number;
-  diningTableId?: number | null;
-  tableNumber?: number | null;
-  reservationDate?: string | null;
-  reservationTime?: string | null;
-  specialRequests?: string | null;
-  status: string;
+  reservationCode?: string;
+  customerId: number;
+  customerName?: string;
+  tableId: number;
+  tableNumber?: string;
+  reservationDate: string;
+  startTime: string;
+  endTime: string;
+  guestCount: number;
+  status: 'BOOKED' | 'CHECKED_IN' | 'COMPLETED' | 'CANCELLED' | string;
+  specialRequest?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ReservationRequest {
-  customerName: string;
-  partySize: number;
-  diningTableId?: number | null;
-  reservationDate?: string | null;
-  reservationTime?: string | null;
-  specialRequests?: string | null;
+  customerId: number;
+  tableId: number;
+  reservationDate: string;
+  startTime: string;
+  endTime: string;
+  guestCount: number;
   status?: string;
-}
-
-export interface ReservationResponse {
-  success: boolean;
-  data?: Reservation;
-  message?: string;
-}
-
-export interface AvailabilityCheck {
-  date: string;
-  time: string;
-  partySize: number;
-}
-
-export interface AvailabilityResponse {
-  available: boolean;
-  message?: string;
-  availableTables?: Array<{ diningTableId: number; tableNumber: number; capacity: number }>;
+  specialRequest?: string | null;
 }

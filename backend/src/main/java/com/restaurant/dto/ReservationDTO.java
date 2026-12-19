@@ -12,7 +12,9 @@ public class ReservationDTO {
     private Integer reservationId;
     private String reservationCode;
     private Integer customerId;
+    private String customerName;
     private Integer tableId;
+    private String tableNumber;
     private LocalDate reservationDate;
     private LocalTime startTime;
     private LocalTime endTime;
@@ -82,12 +84,28 @@ public class ReservationDTO {
         this.customerId = customerId;
     }
 
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
     public Integer getTableId() {
         return tableId;
     }
 
     public void setTableId(Integer tableId) {
         this.tableId = tableId;
+    }
+
+    public String getTableNumber() {
+        return tableNumber;
+    }
+
+    public void setTableNumber(String tableNumber) {
+        this.tableNumber = tableNumber;
     }
 
     public LocalDate getReservationDate() {

@@ -1,46 +1,138 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ReservationService } from '../../services/reservation.service';
-import { Reservation, ReservationRequest, AvailabilityCheck, AvailabilityResponse } from '../../models/reservation.model';
+import { CustomerService } from '../../services/customer.service';
+import { DiningTableService } from '../../services/dining-table.service';
+import { Reservation, ReservationRequest } from '../../models/reservation.model';
+import { Customer } from '../../models/customer.model';
 import { DiningTable } from '../../models/dining-table.model';
-import { DataTableComponent, ColumnDef } from '../../components/data-table/data-table.component';
 import { ConfirmationDialogComponent } from '../../components/confirmation-dialog/confirmation-dialog.component';
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
-import { lastValueFrom } from 'rxjs';
+
+function timeRangeValidator(group: AbstractControl): ValidationErrors | null {
+  const start = group.get('startTime')?.value;
+  const end = group.get('endTime')?.value;
+  if (start && end && end <= start) {
+    return { invalidTimeRange: true };
+  }
+  return null;
+}
 
 @Component({
   selector: 'app-reservations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DataTableComponent, ConfirmationDialogComponent, StatusBadgeComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, ConfirmationDialogComponent, StatusBadgeComponent],
   template: `
     <div class="container-fluid py-4">
       <div class="page-header">
         <div class="container">
           <h1 class="page-title">Reservations</h1>
-          <p class="text-muted mb-0">Manage reservations</p>
+          <p class="text-muted mb-0">Check table availability, create bookings, and manage check-in/cancellation</p>
         </div>
       </div>
 
       <div class="container">
-        <div class="row">
+        @if (errorMessage) {
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+        }
+        @if (successMessage) {
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+          </div>
+        }
+
+        <div class="row g-4">
           <div class="col-lg-8">
-            <app-data-table
-              [title]="'Reservations'"
-              [columns]="columns"
-              [data]="reservations()"
-              [loading]="loading"
-              [searchable]="true"
-              [paginationEnabled]="true"
-              [pageSize]="10"
-              [totalItems]="totalItems"
-              [showEdit]="true"
-              [showDelete]="true"
-              (edit)="onEdit($event)"
-              (delete)="onDeleteConfirm($event)"
-              (searchChange)="onSearch($event)"
-              (pageChange)="onPageChange($event)"
-            />
+            <div class="card">
+              <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                <h5 class="mb-0">Reservation List</h5>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <input type="date" class="form-control form-control-sm" style="width: auto;"
+                         [ngModel]="dateFilter()" (ngModelChange)="onDateFilterChange($event)" title="Filter by date">
+                  @if (dateFilter()) {
+                    <button class="btn btn-sm btn-outline-secondary" (click)="onDateFilterChange('')">Clear Date</button>
+                  }
+                  <input type="text" class="form-control form-control-sm" style="width: 190px;"
+                         [ngModel]="searchTerm()" (ngModelChange)="onSearch($event)" placeholder="Search code, guest, table...">
+                </div>
+              </div>
+
+              <div class="card-body p-0">
+                @if (loading) {
+                  <div class="d-flex justify-content-center p-5">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                  </div>
+                } @else if (pagedReservations().length === 0) {
+                  <div class="text-center p-5 text-muted">No reservations found</div>
+                } @else {
+                  <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0 align-middle">
+                      <thead>
+                        <tr>
+                          <th>Code</th>
+                          <th>Customer</th>
+                          <th>Table</th>
+                          <th>Date</th>
+                          <th>Time</th>
+                          <th>Guests</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (res of pagedReservations(); track res.reservationId) {
+                          <tr>
+                            <td><code>{{ res.reservationCode }}</code></td>
+                            <td>{{ res.customerName || ('Customer #' + res.customerId) }}</td>
+                            <td>{{ res.tableNumber || ('Table #' + res.tableId) }}</td>
+                            <td>{{ res.reservationDate }}</td>
+                            <td>{{ formatTime(res.startTime) }} – {{ formatTime(res.endTime) }}</td>
+                            <td>{{ res.guestCount }}</td>
+                            <td><app-status-badge [status]="res.status" type="reservation" /></td>
+                            <td>
+                              <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" (click)="onDetails(res)" title="Details">View</button>
+                                @if (res.status === 'BOOKED' || res.status === 'CHECKED_IN') {
+                                  <button class="btn btn-outline-primary" (click)="onEdit(res)" title="Edit">Edit</button>
+                                }
+                                @if (res.status === 'BOOKED') {
+                                  <button class="btn btn-outline-success" (click)="onStatusChange(res, 'CHECKED_IN')" title="Check In">Check In</button>
+                                }
+                                @if (res.status === 'BOOKED' || res.status === 'CHECKED_IN') {
+                                  <button class="btn btn-outline-info" (click)="onStatusChange(res, 'COMPLETED')" title="Complete">Complete</button>
+                                }
+                                @if (res.status === 'BOOKED') {
+                                  <button class="btn btn-outline-danger" (click)="onCancelConfirm(res)" title="Cancel">Cancel</button>
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </div>
+
+              @if (filteredReservations().length > pageSize) {
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                  <span class="text-muted small">
+                    Page {{ currentPage() }} of {{ totalPages() }} ({{ filteredReservations().length }} total)
+                  </span>
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-secondary" [disabled]="currentPage() === 1" (click)="currentPage.set(currentPage() - 1)">Previous</button>
+                    <button class="btn btn-outline-secondary" [disabled]="currentPage() === totalPages()" (click)="currentPage.set(currentPage() + 1)">Next</button>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
 
           <div class="col-lg-4">
@@ -54,52 +146,83 @@ import { lastValueFrom } from 'rxjs';
               <div class="card-body">
                 <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
                   <div class="mb-3">
-                    <label for="customerName" class="form-label fw-medium">Customer Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="customerName" formControlName="customerName" placeholder="e.g., John Doe">
-                    @if (reservationForm.get('customerName')?.invalid && reservationForm.get('customerName')?.touched) {
-                      <div class="text-danger small mt-1">Customer name is required</div>
+                    <label for="customerId" class="form-label fw-medium">Customer <span class="text-danger">*</span></label>
+                    <select class="form-select" id="customerId" formControlName="customerId">
+                      <option value="" disabled>Select customer</option>
+                      @for (c of customers(); track c.customerId) {
+                        <option [ngValue]="c.customerId">{{ c.customerName }} ({{ c.phone }})</option>
+                      }
+                    </select>
+                    @if (reservationForm.get('customerId')?.touched && reservationForm.get('customerId')?.errors) {
+                      <div class="text-danger small mt-1">Customer is required</div>
                     }
                   </div>
 
                   <div class="mb-3 row">
-                    <div class="col-md-6">
-                      <label for="partySize" class="form-label fw-medium">Party Size <span class="text-danger">*</span></label>
-                      <input type="number" class="form-control" id="partySize" formControlName="partySize" min="1" placeholder="e.g., 2">
-                    </div>
-                    <div class="col-md-6">
-                      <label for="diningTableId" class="form-label fw-medium">Table <span class="text-danger">*</span></label>
-                      <select class="form-select" id="diningTableId" formControlName="diningTableId" required>
+                    <div class="col-md-7">
+                      <label for="tableId" class="form-label fw-medium">Dining Table <span class="text-danger">*</span></label>
+                      <select class="form-select" id="tableId" formControlName="tableId">
                         <option value="" disabled>Select table</option>
-                        @for (table of availableTables(); track table.diningTableId) {
-                          <option [value]="table.diningTableId">{{ 'Table ' + table.tableNumber }}</option>
+                        @for (table of tables(); track table.tableId) {
+                          <option [ngValue]="table.tableId">
+                            {{ table.tableNumber }} ({{ table.seatingCapacity }} seats, {{ table.sectionName }})
+                          </option>
                         }
                       </select>
-                      @if (reservationForm.get('diningTableId')?.invalid && reservationForm.get('diningTableId')?.touched) {
+                      @if (reservationForm.get('tableId')?.touched && reservationForm.get('tableId')?.errors) {
                         <div class="text-danger small mt-1">Table is required</div>
                       }
                     </div>
-                  </div>
-
-                  <div class="mb-3 row">
-                    <div class="col-md-6">
-                      <label for="reservationDate" class="form-label fw-medium">Date <span class="text-danger">*</span></label>
-                      <input type="date" class="form-control" id="reservationDate" formControlName="reservationDate">
-                      @if (reservationForm.get('reservationDate')?.invalid && reservationForm.get('reservationDate')?.touched) {
-                        <div class="text-danger small mt-1">Date is required</div>
-                      }
-                    </div>
-                    <div class="col-md-6">
-                      <label for="reservationTime" class="form-label fw-medium">Time <span class="text-danger">*</span></label>
-                      <input type="time" class="form-control" id="reservationTime" formControlName="reservationTime">
-                      @if (reservationForm.get('reservationTime')?.invalid && reservationForm.get('reservationTime')?.touched) {
-                        <div class="text-danger small mt-1">Time is required</div>
+                    <div class="col-md-5">
+                      <label for="guestCount" class="form-label fw-medium">Guests <span class="text-danger">*</span></label>
+                      <input type="number" class="form-control" id="guestCount" formControlName="guestCount" min="1">
+                      @if (reservationForm.get('guestCount')?.touched && reservationForm.get('guestCount')?.errors) {
+                        <div class="text-danger small mt-1">Must be at least 1</div>
                       }
                     </div>
                   </div>
 
                   <div class="mb-3">
-                    <label for="specialRequests" class="form-label">Special Requests</label>
-                    <textarea class="form-control" id="specialRequests" rows="3" formControlName="specialRequests" placeholder="e.g., Birthday celebration, High chair"></textarea>
+                    <label for="reservationDate" class="form-label fw-medium">Date <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="reservationDate" formControlName="reservationDate">
+                    @if (reservationForm.get('reservationDate')?.touched && reservationForm.get('reservationDate')?.errors) {
+                      <div class="text-danger small mt-1">Reservation date is required</div>
+                    }
+                  </div>
+
+                  <div class="mb-3 row">
+                    <div class="col-md-6">
+                      <label for="startTime" class="form-label fw-medium">Start Time <span class="text-danger">*</span></label>
+                      <input type="time" class="form-control" id="startTime" formControlName="startTime">
+                    </div>
+                    <div class="col-md-6">
+                      <label for="endTime" class="form-label fw-medium">End Time <span class="text-danger">*</span></label>
+                      <input type="time" class="form-control" id="endTime" formControlName="endTime">
+                    </div>
+                    @if (reservationForm.errors?.['invalidTimeRange'] && (reservationForm.get('endTime')?.touched || reservationForm.get('startTime')?.touched)) {
+                      <div class="text-danger small mt-1">End time must be after start time</div>
+                    }
+                  </div>
+
+                  <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm w-100"
+                            [disabled]="!canCheckAvailability() || checkingAvailability"
+                            (click)="onCheckAvailability()">
+                      @if (checkingAvailability) {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                      }
+                      Check Table Availability
+                    </button>
+                    @if (availabilityMessage) {
+                      <div class="alert mt-2 mb-0 py-2 small" [ngClass]="availabilityOk ? 'alert-success' : 'alert-warning'">
+                        {{ availabilityMessage }}
+                      </div>
+                    }
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="specialRequest" class="form-label">Special Request</label>
+                    <textarea class="form-control" id="specialRequest" rows="2" formControlName="specialRequest" placeholder="e.g., Birthday, High chair"></textarea>
                   </div>
 
                   <div class="d-flex gap-2">
@@ -107,7 +230,7 @@ import { lastValueFrom } from 'rxjs';
                       @if (submitting) {
                         <span class="spinner-border spinner-border-sm me-2"></span>
                       }
-                      {{ editingReservation ? 'Update' : 'Create' }}
+                      {{ editingReservation ? 'Update' : 'Book Table' }}
                     </button>
                     @if (editingReservation) {
                       <button type="button" class="btn btn-outline-secondary" (click)="resetForm()">Cancel</button>
@@ -117,16 +240,21 @@ import { lastValueFrom } from 'rxjs';
               </div>
             </div>
 
-            @if (availableTables().length > 0) {
-              <div class="mt-3">
-                <h6 class="fw-medium mb-2">Available Tables</h6>
-                <div class="list-group">
-                  @for (table of availableTables(); track table.diningTableId) {
-                    <div class="list-group-item d-flex justify-content-between align-items-center">
-                      <span>Table {{ table.tableNumber }} (Capacity: {{ table.capacity }})</span>
-                      <span class="badge bg-success rounded-pill">{{ table.status }}</span>
-                    </div>
-                  }
+            @if (selectedReservation) {
+              <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h6 class="mb-0">Reservation Details</h6>
+                  <button class="btn-close" (click)="selectedReservation = null"></button>
+                </div>
+                <div class="card-body small">
+                  <p class="mb-1"><strong>Code:</strong> {{ selectedReservation.reservationCode }}</p>
+                  <p class="mb-1"><strong>Customer:</strong> {{ selectedReservation.customerName || ('#' + selectedReservation.customerId) }}</p>
+                  <p class="mb-1"><strong>Table:</strong> {{ selectedReservation.tableNumber || ('#' + selectedReservation.tableId) }}</p>
+                  <p class="mb-1"><strong>Date:</strong> {{ selectedReservation.reservationDate }}</p>
+                  <p class="mb-1"><strong>Time:</strong> {{ formatTime(selectedReservation.startTime) }} – {{ formatTime(selectedReservation.endTime) }}</p>
+                  <p class="mb-1"><strong>Guests:</strong> {{ selectedReservation.guestCount }}</p>
+                  <p class="mb-1"><strong>Special Request:</strong> {{ selectedReservation.specialRequest || '—' }}</p>
+                  <p class="mb-0"><strong>Status:</strong> <app-status-badge [status]="selectedReservation.status" type="reservation" /></p>
                 </div>
               </div>
             }
@@ -135,80 +263,152 @@ import { lastValueFrom } from 'rxjs';
       </div>
 
       <app-confirmation-dialog
-        [isOpen]="showDeleteDialog"
-        title="Delete Reservation"
-        [message]="'Are you sure you want to delete reservation for ' + (editingReservation?.customerName || 'this') + '?'"
-        confirmText="Delete"
-        cancelText="Cancel"
-        (confirm)="onDeleteConfirmed()"
-        (close)="showDeleteDialog = false"
+        [isOpen]="showCancelDialog"
+        title="Cancel Reservation"
+        [message]="'Are you sure you want to cancel reservation ' + (reservationToCancel?.reservationCode || '') + '?'"
+        confirmText="Yes, Cancel"
+        cancelText="Keep Booking"
+        (confirm)="onCancelConfirmed()"
+        (close)="showCancelDialog = false"
       />
     </div>
   `
 })
 export class ReservationsComponent implements OnInit {
   private service = inject(ReservationService);
+  private customerService = inject(CustomerService);
+  private tableService = inject(DiningTableService);
   private fb = inject(FormBuilder);
 
   reservations = signal<Reservation[]>([]);
-  availableTables = signal<DiningTable[]>([]);
-  loading = false;
-  submitting = false;
-  totalItems = 0;
-  currentPage = 1;
-  searchTerm = '';
-  editingReservation: Reservation | null = null;
-  showDeleteDialog = false;
+  customers = signal<Customer[]>([]);
+  tables = signal<DiningTable[]>([]);
+  dateFilter = signal('');
+  searchTerm = signal('');
+  currentPage = signal(1);
+  readonly pageSize = 10;
 
-  columns: ColumnDef[] = [
-    { key: 'reservationId', header: 'ID', type: 'number', width: '60px' },
-    { key: 'customerName', header: 'Customer' },
-    { key: 'partySize', header: 'Party Size' },
-    { key: 'diningTable', header: 'Table' },
-    { key: 'reservationDate', header: 'Date' },
-    { key: 'reservationTime', header: 'Time' },
-    { key: 'status', header: 'Status', width: '100px' },
-  ];
-
-  reservationForm: FormGroup = this.fb.group({
-    customerName: ['', Validators.required],
-    partySize: [1, [Validators.required, Validators.min(1)]],
-    diningTableId: ['', Validators.required],
-    reservationDate: [''],
-    reservationTime: ['12:00'],
-    specialRequests: ['']
+  filteredReservations = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    const list = this.reservations();
+    if (!term) return list;
+    return list.filter(r =>
+      (r.reservationCode || '').toLowerCase().includes(term) ||
+      (r.customerName || '').toLowerCase().includes(term) ||
+      (r.tableNumber || '').toLowerCase().includes(term) ||
+      r.status.toLowerCase().includes(term)
+    );
   });
 
+  totalPages = computed(() => Math.max(1, Math.ceil(this.filteredReservations().length / this.pageSize)));
+
+  pagedReservations = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredReservations().slice(start, start + this.pageSize);
+  });
+
+  loading = false;
+  submitting = false;
+  checkingAvailability = false;
+  availabilityMessage = '';
+  availabilityOk = true;
+  errorMessage = '';
+  successMessage = '';
+  editingReservation: Reservation | null = null;
+  selectedReservation: Reservation | null = null;
+  reservationToCancel: Reservation | null = null;
+  showCancelDialog = false;
+
+  reservationForm: FormGroup = this.fb.group({
+    customerId: ['', Validators.required],
+    tableId: ['', Validators.required],
+    guestCount: [2, [Validators.required, Validators.min(1)]],
+    reservationDate: [new Date().toISOString().split('T')[0], Validators.required],
+    startTime: ['18:00', Validators.required],
+    endTime: ['20:00', Validators.required],
+    specialRequest: ['']
+  }, { validators: timeRangeValidator });
+
   ngOnInit(): void {
-    this.loadReservationsAndTables();
+    this.loadReservations();
+    this.customerService.getAll().subscribe({
+      next: (data) => this.customers.set(data),
+      error: (err: Error) => { this.errorMessage = err.message; }
+    });
+    this.tableService.getAll().subscribe({
+      next: (data) => this.tables.set(data),
+      error: (err: Error) => { this.errorMessage = err.message; }
+    });
   }
 
-  loadReservationsAndTables(): void {
+  loadReservations(): void {
     this.loading = true;
-    this.service.getAll().subscribe({
+    const date = this.dateFilter();
+    const obs = date ? this.service.getByDate(date) : this.service.getAll();
+    obs.subscribe({
       next: (data) => {
         this.reservations.set(data);
-        this.totalItems = data.length;
         this.loading = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.loading = false;
       }
     });
+  }
 
-    this.service.getAvailability().subscribe({
-      next: (data) => {
-        this.availableTables.set(data.availableTables);
+  canCheckAvailability(): boolean {
+    const v = this.reservationForm.value;
+    return Boolean(v.tableId && v.reservationDate && v.startTime && v.endTime && !this.reservationForm.errors?.['invalidTimeRange']);
+  }
+
+  onCheckAvailability(): void {
+    if (!this.canCheckAvailability()) return;
+    const v = this.reservationForm.value;
+    this.checkingAvailability = true;
+    this.availabilityMessage = '';
+    this.service.checkAvailability(Number(v.tableId), v.reservationDate, v.startTime, v.endTime).subscribe({
+      next: (conflicts) => {
+        const filtered = this.editingReservation
+          ? conflicts.filter(c => c.reservationId !== this.editingReservation!.reservationId)
+          : conflicts;
+        if (filtered.length === 0) {
+          this.availabilityOk = true;
+          this.availabilityMessage = 'Table is available for the selected date and time window.';
+        } else {
+          this.availabilityOk = false;
+          const codes = filtered.map(c => `${c.reservationCode} (${this.formatTime(c.startTime)}–${this.formatTime(c.endTime)})`).join(', ');
+          this.availabilityMessage = `Conflict detected with: ${codes}`;
+        }
+        this.checkingAvailability = false;
       },
-      error: () => {}
+      error: (err: Error) => {
+        this.availabilityOk = false;
+        this.availabilityMessage = err.message;
+        this.checkingAvailability = false;
+      }
     });
   }
 
   onSubmit(): void {
-    if (this.reservationForm.invalid) return;
+    if (this.reservationForm.invalid) {
+      this.reservationForm.markAllAsTouched();
+      return;
+    }
 
     this.submitting = true;
-    const request: ReservationRequest = this.reservationForm.value;
+    this.errorMessage = '';
+    this.successMessage = '';
+    const v = this.reservationForm.value;
+    const request: ReservationRequest = {
+      customerId: Number(v.customerId),
+      tableId: Number(v.tableId),
+      reservationDate: v.reservationDate,
+      startTime: v.startTime,
+      endTime: v.endTime,
+      guestCount: Number(v.guestCount),
+      specialRequest: v.specialRequest || null
+    };
 
     const operation = this.editingReservation
       ? this.service.update(this.editingReservation.reservationId!, request)
@@ -216,62 +416,97 @@ export class ReservationsComponent implements OnInit {
 
     operation.subscribe({
       next: () => {
-        this.loadReservationsAndTables();
+        this.successMessage = this.editingReservation ? 'Reservation updated.' : 'Reservation booked.';
+        this.loadReservations();
         this.resetForm();
         this.submitting = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.submitting = false;
       }
     });
+  }
+
+  onDetails(item: Reservation): void {
+    this.selectedReservation = item;
   }
 
   onEdit(item: Reservation): void {
     this.editingReservation = item;
+    this.availabilityMessage = '';
     this.reservationForm.patchValue({
-      customerName: item.customerName || '',
-      partySize: item.partySize || 1,
-      diningTableId: item.diningTableId || '',
-      reservationDate: item.reservationDate || '',
-      reservationTime: item.reservationTime || '12:00',
-      specialRequests: item.specialRequests || ''
+      customerId: item.customerId,
+      tableId: item.tableId,
+      guestCount: item.guestCount,
+      reservationDate: item.reservationDate,
+      startTime: item.startTime?.slice(0, 5),
+      endTime: item.endTime?.slice(0, 5),
+      specialRequest: item.specialRequest || ''
     });
   }
 
-  onDeleteConfirm(item: Reservation): void {
-    this.editingReservation = item;
-    this.showDeleteDialog = true;
-  }
-
-  onDeleteConfirmed(): void {
-    if (!this.editingReservation) return;
-
-    this.service.delete(this.editingReservation.reservationId!).subscribe({
+  onStatusChange(item: Reservation, newStatus: string): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.service.changeStatus(item.reservationId!, newStatus).subscribe({
       next: () => {
-        this.loadReservationsAndTables();
-        this.showDeleteDialog = false;
-        this.editingReservation = null;
+        this.successMessage = `Reservation ${item.reservationCode} marked as ${newStatus}.`;
+        this.loadReservations();
       },
-      error: () => {
-        this.showDeleteDialog = false;
-        this.editingReservation = null;
+      error: (err: Error) => {
+        this.errorMessage = err.message;
       }
     });
   }
 
+  onCancelConfirm(item: Reservation): void {
+    this.reservationToCancel = item;
+    this.showCancelDialog = true;
+  }
+
+  onCancelConfirmed(): void {
+    if (!this.reservationToCancel) return;
+    this.onStatusChange(this.reservationToCancel, 'CANCELLED');
+    this.showCancelDialog = false;
+    this.reservationToCancel = null;
+  }
+
   resetForm(): void {
     this.editingReservation = null;
+    this.availabilityMessage = '';
     this.reservationForm.reset({
-      partySize: 1,
-      reservationTime: '12:00'
+      customerId: '',
+      tableId: '',
+      guestCount: 2,
+      reservationDate: new Date().toISOString().split('T')[0],
+      startTime: '18:00',
+      endTime: '20:00',
+      specialRequest: ''
     });
   }
 
-  onSearch(term: string): void {
-    this.searchTerm = term;
+  onDateFilterChange(date: string): void {
+    this.dateFilter.set(date);
+    this.currentPage.set(1);
+    this.loadReservations();
   }
 
-  onPageChange(page: number): void {
-    this.currentPage = page;
+  onSearch(term: string): void {
+    this.searchTerm.set(term);
+    this.currentPage.set(1);
+  }
+
+  formatTime(time: string): string {
+    if (!time) return '';
+    const parts = time.split(':');
+    if (parts.length >= 2) {
+      const hour = parseInt(parts[0]!, 10);
+      const minute = parts[1];
+      const ampm = hour >= 12 ? 'PM' : 'AM';
+      const displayHour = hour % 12 || 12;
+      return `${displayHour}:${minute} ${ampm}`;
+    }
+    return time;
   }
 }

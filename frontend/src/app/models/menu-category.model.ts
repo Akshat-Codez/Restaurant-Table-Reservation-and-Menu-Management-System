@@ -2,16 +2,13 @@ export interface MenuCategory {
   categoryId: number;
   categoryName: string;
   description?: string | null;
-  active?: boolean;
+  active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface MenuCategoryRequest {
   categoryName: string;
   description?: string | null;
-}
-
-export interface MenuCategoryResponse {
-  success: boolean;
-  data?: MenuCategory;
-  message?: string;
+  active?: boolean;
 }

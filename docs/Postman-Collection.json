@@ -1,0 +1,402 @@
+{
+  "info": {
+    "name": "Restaurant Table Reservation & Menu Management API",
+    "description": "Postman collection for the Restaurant Table Reservation and Menu Management System Spring Boot REST API. Base URL: http://localhost:8080/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "restaurant-reservation-system-2026-12-19"
+  },
+  "item": [
+    {
+      "name": "Menu Categories",
+      "item": [
+        {
+          "name": "List all menu categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-categories",
+            "header": [],
+            "description": "Returns all menu categories."
+          }
+        },
+        {
+          "name": "Get menu category by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-categories/1",
+            "header": [],
+            "description": "Returns a single menu category by ID."
+          }
+        },
+        {
+          "name": "Create menu category",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/menu-categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"Salads\",\n  \"description\": \"Fresh garden salads\"\n}"
+            },
+            "description": "Creates a new menu category. Returns 201 Created."
+          }
+        },
+        {
+          "name": "Update menu category",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/menu-categories/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"Updated Starters\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "description": "Updates an existing menu category. Returns 200 OK."
+          }
+        },
+        {
+          "name": "Delete menu category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/menu-categories/99",
+            "header": [],
+            "description": "Deletes a menu category (409 if items reference it). Returns 204 No Content."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Menu Items",
+      "item": [
+        {
+          "name": "List all menu items",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-items",
+            "header": [],
+            "description": "Returns all menu items."
+          }
+        },
+        {
+          "name": "Get menu item by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-items/1",
+            "header": [],
+            "description": "Returns a single menu item by ID."
+          }
+        },
+        {
+          "name": "Create menu item",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/menu-items",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"SAL-001\",\n  \"itemName\": \"Garden Salad\",\n  \"categoryId\": 1,\n  \"price\": 7.50,\n  \"dietaryLabel\": \"Vegetarian\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "description": "Creates a new menu item. Returns 201 Created."
+          }
+        },
+        {
+          "name": "Update menu item",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/menu-items/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"STR-001\",\n  \"itemName\": \"Caesar Salad\",\n  \"categoryId\": 1,\n  \"price\": 8.50,\n  \"dietaryLabel\": \"Vegetarian\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "description": "Updates an existing menu item. Returns 200 OK."
+          }
+        },
+        {
+          "name": "Delete menu item (409 if UNAVAILABLE)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/menu-items/99",
+            "header": [],
+            "description": "Deletes a menu item. Returns 409 if item is UNAVAILABLE. Returns 204 No Content."
+          }
+        },
+        {
+          "name": "List items by category (query param)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-items?categoryId=1",
+            "header": [],
+            "description": "Returns menu items filtered by categoryId."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dining Tables",
+      "item": [
+        {
+          "name": "List all dining tables",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dining-tables",
+            "header": [],
+            "description": "Returns all dining tables."
+          }
+        },
+        {
+          "name": "Get dining table by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dining-tables/1",
+            "header": [],
+            "description": "Returns a single dining table by ID."
+          }
+        },
+        {
+          "name": "Create dining table",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/dining-tables",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": \"T99\",\n  \"seatingCapacity\": 4,\n  \"sectionName\": \"Patio\",\n  \"tableStatus\": \"AVAILABLE\"\n}"
+            },
+            "description": "Creates a new dining table. Returns 201 Created."
+          }
+        },
+        {
+          "name": "Update dining table",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/dining-tables/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": \"T1\",\n  \"seatingCapacity\": 2,\n  \"sectionName\": \"Window\",\n  \"tableStatus\": \"OCCUPIED\"\n}"
+            },
+            "description": "Updates an existing dining table. Returns 200 OK."
+          }
+        },
+        {
+          "name": "Delete dining table (409 if active reservations)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/dining-tables/99",
+            "header": [],
+            "description": "Deletes a dining table. Returns 409 if active reservations exist. Returns 204 No Content."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List all customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers",
+            "header": [],
+            "description": "Returns all customers."
+          }
+        },
+        {
+          "name": "Get customer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/customers/1",
+            "header": [],
+            "description": "Returns a single customer by ID."
+          }
+        },
+        {
+          "name": "Create customer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"New Customer\",\n  \"phone\": \"+1-555-0000\",\n  \"email\": \"new@example.com\",\n  \"notes\": \"First visit\"\n}"
+            },
+            "description": "Creates a new customer. Returns 201 Created."
+          }
+        },
+        {
+          "name": "Update customer",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/customers/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Updated Customer\",\n  \"phone\": \"+1-555-0001\",\n  \"email\": \"updated@example.com\",\n  \"notes\": \"Updated notes\"\n}"
+            },
+            "description": "Updates an existing customer. Returns 200 OK."
+          }
+        },
+        {
+          "name": "Delete customer (409 if non-cancelled reservations)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/customers/99",
+            "header": [],
+            "description": "Deletes a customer. Returns 409 if non-cancelled reservations exist. Returns 204 No Content."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "List all reservations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations",
+            "header": [],
+            "description": "Returns all reservations."
+          }
+        },
+        {
+          "name": "Get reservation by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/1",
+            "header": [],
+            "description": "Returns a single reservation by ID."
+          }
+        },
+        {
+          "name": "Create reservation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reservations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"tableId\": 1,\n  \"reservationDate\": \"2026-12-20\",\n  \"startTime\": \"18:00\",\n  \"endTime\": \"19:00\",\n  \"guestCount\": 2,\n  \"status\": \"BOOKED\",\n  \"specialRequest\": \"Window seat\"\n}"
+            },
+            "description": "Creates a reservation. Returns 201 Created. Returns 409 on overlap or capacity violation."
+          }
+        },
+        {
+          "name": "Update reservation",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/reservations/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"tableId\": 1,\n  \"reservationDate\": \"2026-12-20\",\n  \"startTime\": \"18:00\",\n  \"endTime\": \"19:30\",\n  \"guestCount\": 2,\n  \"status\": \"BOOKED\",\n  \"specialRequest\": \"Updated request\"\n}"
+            },
+            "description": "Updates a reservation. Overlap check applies. Returns 200 OK."
+          }
+        },
+        {
+          "name": "Change reservation status",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/reservations/1/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CHECKED_IN\"\n}"
+            },
+            "description": "Changes reservation status (BOOKED -> CHECKED_IN/COMPLETED/CANCELLED; CHECKED_IN -> COMPLETED). Returns 409 on invalid transition."
+          }
+        },
+        {
+          "name": "Delete reservation (cancel instead)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reservations/1",
+            "header": [],
+            "description": "Reservations cannot be hard-deleted. Returns 409 — cancel via status endpoint instead."
+          }
+        },
+        {
+          "name": "Get reservations by date",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/by-date?date=2026-12-20",
+            "header": [],
+            "description": "Returns all reservations for a given date."
+          }
+        },
+        {
+          "name": "Check table availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/availability?tableId=1&date=2026-12-20&startTime=17:00&endTime=18:00",
+            "header": [],
+            "description": "Returns overlapping reservations for a table/time slot. Empty array = table available."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    }
+  ]
+}

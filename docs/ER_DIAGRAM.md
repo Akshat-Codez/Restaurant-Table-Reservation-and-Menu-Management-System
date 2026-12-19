@@ -107,9 +107,7 @@ erDiagram
 
 Below is the rendered visual diagram:
 
-[View ER Diagram Artifact](https://claude.ai/artifact/placeholder)
-
-*(The interactive artifact is published separately — see the Artifact tool output.)*
+[View Interactive ER Diagram](er-diagram.html)
 
 ---
 

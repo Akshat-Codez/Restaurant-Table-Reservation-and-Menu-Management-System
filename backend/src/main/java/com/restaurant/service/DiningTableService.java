@@ -66,8 +66,10 @@ public class DiningTableService {
             throw new BusinessRuleException("Table number is required");
         }
         String tableNumber = request.getTableNumber().trim();
-        if (table.getTableId() != null && !table.getTableNumber().equals(tableNumber)
-                && diningTableRepository.existsByTableNumber(tableNumber)) {
+        boolean isDuplicate = table.getTableId() == null
+                ? diningTableRepository.existsByTableNumber(tableNumber)
+                : !table.getTableNumber().equals(tableNumber) && diningTableRepository.existsByTableNumber(tableNumber);
+        if (isDuplicate) {
             throw new BusinessRuleException("A dining table with the number '" + tableNumber + "' already exists");
         }
         table.setTableNumber(tableNumber);

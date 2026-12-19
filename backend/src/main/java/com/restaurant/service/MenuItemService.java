@@ -27,14 +27,14 @@ public class MenuItemService {
     public List<MenuItemDTO> findAll() {
         return menuItemRepository.findAll()
                 .stream()
-                .map(MenuItemDTO::from)
+                .map(this::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<MenuItemDTO> findByAvailabilityStatus(String availabilityStatus) {
         return menuItemRepository.findByAvailabilityStatus(availabilityStatus).stream()
-                .map(MenuItemDTO::from)
+                .map(this::toDto)
                 .toList();
     }
 
@@ -42,13 +42,13 @@ public class MenuItemService {
     public MenuItemDTO findById(Integer menuItemId) {
         MenuItem item = menuItemRepository.findById(menuItemId)
                 .orElseThrow(() -> new ResourceNotFoundException("Menu item not found with id: " + menuItemId));
-        return MenuItemDTO.from(item);
+        return toDto(item);
     }
 
     @Transactional(readOnly = true)
     public List<MenuItemDTO> findByCategory(Integer categoryId) {
         return menuItemRepository.findByCategoryId(categoryId).stream()
-                .map(MenuItemDTO::from)
+                .map(this::toDto)
                 .toList();
     }
 
@@ -57,7 +57,7 @@ public class MenuItemService {
         MenuItem item = new MenuItem();
         applyRequest(item, request, false);
         menuItemRepository.save(item);
-        return MenuItemDTO.from(item);
+        return toDto(item);
     }
 
     @Transactional
@@ -66,7 +66,7 @@ public class MenuItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Menu item not found with id: " + menuItemId));
         applyRequest(item, request, true);
         menuItemRepository.save(item);
-        return MenuItemDTO.from(item);
+        return toDto(item);
     }
 
     private void applyRequest(MenuItem item, MenuItemDTO request, boolean update) {
@@ -129,6 +129,15 @@ public class MenuItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Menu item not found with id: " + menuItemId));
         item.setAvailabilityStatus(available ? "AVAILABLE" : "UNAVAILABLE");
         menuItemRepository.save(item);
-        return MenuItemDTO.from(item);
+        return toDto(item);
+    }
+
+    private MenuItemDTO toDto(MenuItem item) {
+        MenuItemDTO dto = MenuItemDTO.from(item);
+        if (item.getCategoryId() != null) {
+            categoryRepository.findById(item.getCategoryId())
+                    .ifPresent(cat -> dto.setCategoryName(cat.getCategoryName()));
+        }
+        return dto;
     }
 }

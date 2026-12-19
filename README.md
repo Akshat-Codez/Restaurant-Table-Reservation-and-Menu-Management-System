@@ -7,12 +7,19 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Screenshots & UI Preview](#screenshots--ui-preview)
 - [Target Users](#target-users)
 - [Core Features](#core-features)
 - [Tech Stack](#tech-stack)
 - [System Architecture](#system-architecture)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Quick Start — Dev Mode (one command)](#quick-start--dev-mode-one-command)
+  - [Manual Start — Two Terminals](#manual-start--two-terminals)
+  - [Run on Your System (for coworkers)](#run-on-your-system-for-coworkers)
+  - [Production Mode (MySQL)](#production-mode-mysql)
+  - [Troubleshooting](#troubleshooting)
 - [API Endpoints](#api-endpoints)
 - [Database Schema](#database-schema)
 - [Testing](#testing)
@@ -31,6 +38,30 @@ The Restaurant Table Reservation and Menu Management System is a full-stack appl
 **Scope:** One restaurant location. Excludes online ordering, payment processing, delivery integration, POS billing, and kitchen operations.
 
 **Expected outcome:** A working Angular application that persists valid data in MySQL through Spring Boot REST APIs, verified end-to-end via Postman and the UI.
+
+---
+
+## Screenshots & UI Preview
+
+> **Note:** Screenshots are captured from a live running instance of the app (Phases.md requires 8 evidence screenshots). Once you've started the app per [Getting Started](#getting-started), take screenshots at these URLs and save them into `docs/screenshots/`:
+
+| # | Evidence item | What to capture | Page / URL |
+|---|---------------|-----------------|------------|
+| 1 | Project setup | Backend + Spring Boot structure, config files | `backend/pom.xml`, `frontend/package.json` |
+| 2 | Home / Dashboard | Main dashboard + navigation | `http://localhost:4200/` |
+| 3 | Create | Valid create form + newly saved record | Any Add/Create page |
+| 4 | Read / List | Searchable records + detail page | `http://localhost:4200/menu-items` |
+| 5 | Update | Edited record + updated persisted value | Edit any record |
+| 6 | Delete / Status | Permitted delete or cancellation/deactivation + resulting list | Reservations page |
+| 7 | API / Backend | Postman GET, POST, PUT, DELETE/status | `http://localhost:8080/api/menu-categories` |
+| 8 | Database | MySQL tables, sample rows, FK evidence | MySQL Workbench / H2 Console |
+
+After capturing, reference them here, e.g.:
+
+```markdown
+![Dashboard](docs/screenshots/dashboard.png)
+![Reservations](docs/screenshots/reservations.png)
+```
 
 ---
 
@@ -101,38 +132,45 @@ For detailed architecture, folder/file structure, and technology decisions, see 
 restaurant-system/
 ├── backend/                    # Spring Boot application
 │   ├── src/main/java/
-│   │   ├── controller/         # REST controllers
-│   │   ├── service/            # Business logic layer
-│   │   ├── repository/         # Spring Data JPA repositories
-│   │   ├── entity/             # JPA entities
-│   │   ├── dto/                # Data transfer objects
-│   │   ├── exception/          # Global exception handling
-│   │   └── config/             # App configuration
+│   │   └── com/restaurant/
+│   │       ├── controller/     # REST controllers
+│   │       ├── service/        # Business logic & validation layer
+│   │       ├── repository/     # Spring Data JPA repositories
+│   │       ├── entity/         # JPA entities
+│   │       ├── dto/            # Data transfer objects
+│   │       └── exception/      # Global exception handling
 │   ├── src/main/resources/
 │   │   ├── application.properties          # Production MySQL config
 │   │   ├── application-dev.properties      # Dev H2 in-memory config
-│   │   ├── schema.sql                      # Production MySQL schema
+│   │   ├── schema.sql                      # Production MySQL schema & sample data
 │   │   ├── schema-dev.sql                  # H2-compatible dev schema
 │   │   └── seed-data.sql                   # Seed data for dev mode
+│   ├── src/test/java/
+│   │   └── com/restaurant/
+│   │       └── RestaurantWorkflowTests.java # Integration tests (H2 dev profile)
 │   └── pom.xml
-├── frontend/                   # Angular application
+├── frontend/                   # Angular standalone application
 │   ├── src/app/
-│   │   ├── components/         # Reusable UI components
-│   │   ├── pages/              # Page-level components
-│   │   ├── services/           # HttpClient API services
-│   │   ├── models/             # TypeScript interfaces
-│   │   └── app-routing.module.ts
+│   │   ├── components/         # Reusable UI components (nav-bar, data-table, status-badge, etc.)
+│   │   ├── pages/              # Dashboard, master data & reservation workflow pages
+│   │   ├── services/           # HttpClient API services & error handler
+│   │   ├── models/             # TypeScript interfaces matching backend DTOs
+│   │   └── app.routes.ts       # Angular Router routes
+│   ├── proxy.conf.json         # Dev proxy (/api -> http://localhost:8080)
 │   ├── package.json
 │   └── angular.json
-├── run-dev.ps1                 # Dev launcher script (repo root)
 ├── docs/
-│   ├── PRD.md                  # Product requirements
-│   ├── Architecture.md         # System architecture
-│   ├── rules.md                # Project rules & boundaries
-│   ├── Phases.md               # Development phases
-│   └── design.md               # Design system & theming
+│   ├── API-Endpoint-Summary.md # Endpoint & error format reference
+│   ├── ER_DIAGRAM.md           # Mermaid ER diagram & schema rules
+│   ├── er-diagram.html         # Interactive visual ER diagram
+│   ├── Postman-Collection.json # Ready-to-import Postman requests
+│   └── screenshots/            # Evidence screenshots
+├── PRD.md                      # Product requirements
+├── Architecture.md             # System architecture
+├── rules.md                    # Project rules & boundaries
+├── Phases.md                   # Development phases
+├── design.md                   # Design system & theming
 ├── MEMORY.md                   # Project progress tracker
-├── .gitignore
 └── README.md
 ```
 
@@ -142,70 +180,59 @@ restaurant-system/
 
 ### Prerequisites
 
-- JDK 26 (at `C:\Program Files\Java\jdk-26.0.2`)
-- Maven (wrapper provided via `~\.m2\wrapper\dists\apache-maven-3.10.2\`)
-- Node.js 18+ and npm
-- MySQL Server 8.0+ (production only — not needed for dev mode)
-- MySQL Workbench (optional, for DB inspection)
-- Postman (for API testing)
+Install these on **each machine** that will run the project:
 
-### Quick Start — Dev Mode (H2 in-memory, no MySQL required)
+| Tool | Version | Purpose | Install check |
+|------|---------|---------|---------------|
+| JDK | 17+ (tested on JDK 25) | Run the Spring Boot backend | `java -version` |
+| Maven | 3.10+ | Build & test the backend | `mvn -v` |
+| Node.js | 18+ / npm | Run the Angular frontend | `node -v && npm -v` |
+| MySQL Server | 8.0+ | Production database | `mysql --version` |
+| MySQL Workbench | optional | Inspect the database | GUI |
+| Postman | optional | Test API endpoints | GUI |
 
-From the repo root (`C:\Users\aksha\freellmapi\`):
-
-```powershell
-.\run-dev.ps1
-```
-
-This starts:
-- **Backend:** Spring Boot on `http://localhost:8080` (H2 in-memory, MySQL compatibility mode)
-- **Frontend:** Angular on `http://localhost:4200`
-- **H2 Console:** `http://localhost:8080/h2-console`
-
-Seed data loads automatically. Schema + data are in `backend/src/main/resources/schema-dev.sql` and `seed-data.sql`.
+> **Dev mode uses H2 (in-memory)** — you can run and test locally with `--spring.profiles.active=dev` without MySQL, or run the default profile against MySQL 8.0+.
 
 ### Manual Start — Two Terminals
 
-**Terminal 1 — Backend:**
+**Terminal 1 — Backend (MySQL mode)**
 ```powershell
-cd C:\Users\aksha\freellmapi\restaurant-system\backend
-$env:JAVA_HOME = "C:\Program Files\Java\jdk-26.0.2"
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+cd backend
+$env:SPRING_DATASOURCE_USERNAME = "root"
+$env:SPRING_DATASOURCE_PASSWORD = "<your_mysql_password>"
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.2"
+mvn spring-boot:run
 ```
 
-**Terminal 2 — Frontend:**
+*(Or for H2 in-memory dev mode without MySQL: `mvn spring-boot:run "-Dspring-boot.run.profiles=dev"`)*
+
+**Terminal 2 — Frontend**
 ```powershell
-cd C:\Users\aksha\freellmapi\restaurant-system\frontend
+cd frontend
+npm install      # first time only
 npm start
 ```
 
-Open **http://localhost:4200** in your browser.
+Open **http://localhost:4200** in your browser. Angular's dev proxy ([`frontend/proxy.conf.json`](frontend/proxy.conf.json)) forwards `/api/*` requests to `http://localhost:8080`.
 
-### Production Mode (MySQL)
+### Production Mode (MySQL Initialization)
 
-```bash
-cd backend
-# Configure MySQL credentials in src/main/resources/application.properties
-./mvnw spring-boot:run
+1. Ensure the `MySQL80` service is running.
+2. Load the schema and sample data:
+```powershell
+Get-Content -Raw backend\src\main\resources\schema.sql | mysql -u root -p
 ```
+3. Set `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` environment variables (see [`backend/src/main/resources/application.properties`](backend/src/main/resources/application.properties)) and start Spring Boot.
 
-### Frontend Setup
+### Troubleshooting
 
-```bash
-cd frontend
-npm install
-ng serve
-```
-
-The UI will be available at `http://localhost:4200`.
-
-### Database Setup
-
-Run the schema script in MySQL:
-
-```bash
-mysql -u root -p < backend/src/main/resources/schema.sql
-```
+| Problem | Fix |
+|---------|-----|
+| `mvn` not found | Add Maven to PATH or use your IDE/bundled `mvn.cmd` |
+| `JAVA_HOME` not set | Point `$env:JAVA_HOME` to your JDK installation (e.g., `C:\Program Files\Java\jdk-25.0.2`) |
+| Backend fails to start | Ensure port 8080 is free and MySQL credentials/service are active (or use `dev` profile) |
+| Frontend fails | Run `npm install` in `frontend/`, then `npm start` |
+| CORS errors | Backend allows `http://localhost:4200` only; run frontend on that port |
 
 ---
 
@@ -217,10 +244,12 @@ mysql -u root -p < backend/src/main/resources/schema.sql
 | Menu Items | `/api/menu-items` | `/api/menu-items/{id}` | `/api/menu-items` | `/api/menu-items/{id}` | `/api/menu-items/{id}` |
 | Dining Tables | `/api/dining-tables` | `/api/dining-tables/{id}` | `/api/dining-tables` | `/api/dining-tables/{id}` | `/api/dining-tables/{id}` |
 | Customers | `/api/customers` | `/api/customers/{id}` | `/api/customers` | `/api/customers/{id}` | `/api/customers/{id}` |
-| Reservations | `/api/reservations` | `/api/reservations/{id}` | `/api/reservations` | `/api/reservations/{id}` | `/api/reservations/{id}` |
-| Availability | `/api/reservations/availability` | — | — | — | — |
+| Reservations | `/api/reservations` | `/api/reservations/{id}` | `/api/reservations` | `/api/reservations/{id}` | `/api/reservations/{id}` (409; cancel via status) |
+| Reservation By Date | `/api/reservations/by-date?date=YYYY-MM-DD` | — | — | — | — |
+| Reservation Status | — | — | — | `/api/reservations/{id}/status` | — |
+| Availability | `/api/reservations/availability?tableId=&date=&startTime=&endTime=` | — | — | — | — |
 
-See the Postman collection in the repository for example requests and responses.
+See [`docs/API-Endpoint-Summary.md`](docs/API-Endpoint-Summary.md) and [`docs/Postman-Collection.json`](docs/Postman-Collection.json) for full details and ready-to-import requests.
 
 ---
 
@@ -240,15 +269,14 @@ See [`backend/src/main/resources/schema.sql`](backend/src/main/resources/schema.
 
 ## Testing
 
-Execute the following scenarios:
-
-1. Create menu categories/items and dining tables
-2. Register a customer and book a table
-3. Attempt overlapping reservation → verify rejection
-4. Attempt guest count above table capacity → verify rejection
-5. Cancel a reservation → verify table becomes available for that interval
-
-Test with Postman (all GET/POST/PUT/DELETE operations) and the Angular UI. Verify MySQL persistence across application restarts.
+* **Backend automated tests:** Run `mvn test` in `backend/` to execute [`RestaurantWorkflowTests.java`](backend/src/test/java/com/restaurant/RestaurantWorkflowTests.java) against the H2 `dev` profile (verifies protected deletes, duplicate table rejection, overlap/capacity rejection, and reservation status transitions).
+* **Frontend build:** Run `npm run build` in `frontend/`.
+* **Manual end-to-end scenarios (Postman + Angular UI + MySQL):**
+  1. Create menu categories/items and dining tables
+  2. Register a customer and book a table
+  3. Attempt overlapping reservation → verify `409 Conflict` rejection
+  4. Attempt guest count above table capacity → verify `409 Conflict` rejection
+  5. Check in, complete, or cancel a reservation → verify table availability and MySQL persistence across restarts
 
 ---
 

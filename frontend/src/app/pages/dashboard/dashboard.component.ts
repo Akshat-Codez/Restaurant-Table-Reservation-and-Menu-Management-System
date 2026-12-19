@@ -25,6 +25,13 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
       </div>
 
       <div class="container">
+        @if (errorMessage) {
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+        }
+
         <!-- Stats Cards -->
         <div class="row g-4 mb-4">
           <div class="col-md-3">
@@ -121,10 +128,10 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                       <tbody>
                         @for (res of todayReservations; track res.reservationId) {
                           <tr>
-                            <td>{{ formatTime(res.reservationTime || '') }}</td>
-                            <td>{{ res.customerName }}</td>
-                            <td>{{ res.tableNumber }}</td>
-                            <td>{{ res.partySize }}</td>
+                            <td>{{ formatTime(res.startTime) }} - {{ formatTime(res.endTime) }}</td>
+                            <td>{{ res.customerName || ('Customer #' + res.customerId) }}</td>
+                            <td>{{ res.tableNumber || ('Table #' + res.tableId) }}</td>
+                            <td>{{ res.guestCount }}</td>
                             <td><app-status-badge [status]="res.status" type="reservation" /></td>
                           </tr>
                         }
@@ -158,11 +165,11 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                         </tr>
                       </thead>
                       <tbody>
-                        @for (table of tables; track table.diningTableId) {
+                        @for (table of tables; track table.tableId) {
                           <tr>
                             <td>{{ table.tableNumber }}</td>
-                            <td>{{ table.capacity }}</td>
-                            <td><app-status-badge [status]="table.status" type="table" /></td>
+                            <td>{{ table.seatingCapacity }}</td>
+                            <td><app-status-badge [status]="table.tableStatus" type="table" /></td>
                           </tr>
                         }
                       </tbody>
@@ -190,21 +197,23 @@ export class DashboardComponent implements OnInit {
   occupiedTables = 0;
   loadingReservations = false;
   loadingTables = false;
+  errorMessage = '';
 
   ngOnInit(): void {
     this.loadDashboardData();
   }
 
   loadDashboardData(): void {
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split('T')[0]!;
 
     this.loadingReservations = true;
-    this.reservationService.getByDate(today!).subscribe({
+    this.reservationService.getByDate(today).subscribe({
       next: (reservations) => {
         this.todayReservations = reservations;
         this.loadingReservations = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.loadingReservations = false;
       }
     });
@@ -213,10 +222,11 @@ export class DashboardComponent implements OnInit {
     this.diningTableService.getAll().subscribe({
       next: (tables) => {
         this.tables = tables;
-        this.occupiedTables = tables.filter(t => t.status === 'OCCUPIED' || t.status === 'RESERVED').length;
+        this.occupiedTables = tables.filter(t => t.tableStatus === 'OCCUPIED' || t.tableStatus === 'RESERVED').length;
         this.loadingTables = false;
       },
-      error: () => {
+      error: (err: Error) => {
+        this.errorMessage = err.message;
         this.loadingTables = false;
       }
     });

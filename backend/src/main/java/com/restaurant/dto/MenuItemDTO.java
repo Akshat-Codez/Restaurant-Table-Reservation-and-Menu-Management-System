@@ -12,6 +12,7 @@ public class MenuItemDTO {
     private String itemCode;
     private String itemName;
     private Integer categoryId;
+    private String categoryName;
     private BigDecimal price;
     private String dietaryLabel;
     private String availabilityStatus;
@@ -78,6 +79,14 @@ public class MenuItemDTO {
 
     public void setCategoryId(Integer categoryId) {
         this.categoryId = categoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 
     public BigDecimal getPrice() {

@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { MenuItem, MenuItemRequest, MenuItemResponse } from '../models/menu-item.model';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
+import { MenuItem, MenuItemRequest } from '../models/menu-item.model';
+import { handleApiError } from './api-error.util';
 
 @Injectable({ providedIn: 'root' })
 export class MenuItemService {
@@ -10,23 +11,30 @@ export class MenuItemService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<MenuItem[]> {
-    return this.http.get<MenuItem[]>(this.baseUrl);
+  getAll(categoryId?: number, availabilityStatus?: string): Observable<MenuItem[]> {
+    let params = new HttpParams();
+    if (categoryId != null) {
+      params = params.set('categoryId', categoryId);
+    }
+    if (availabilityStatus) {
+      params = params.set('availabilityStatus', availabilityStatus);
+    }
+    return this.http.get<MenuItem[]>(this.baseUrl, { params }).pipe(catchError(handleApiError));
+  }
+
+  getById(id: number): Observable<MenuItem> {
+    return this.http.get<MenuItem>(`${this.baseUrl}/${id}`).pipe(catchError(handleApiError));
   }
 
   create(request: MenuItemRequest): Observable<MenuItem> {
-    return this.http.post<MenuItem>(this.baseUrl, request);
+    return this.http.post<MenuItem>(this.baseUrl, request).pipe(catchError(handleApiError));
   }
 
   update(id: number, request: MenuItemRequest): Observable<MenuItem> {
-    return this.http.put<MenuItem>(`${this.baseUrl}/${id}`, request);
+    return this.http.put<MenuItem>(`${this.baseUrl}/${id}`, request).pipe(catchError(handleApiError));
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
-
-  getAvailability(): Observable<{ availableCount: number; unavailableCount: number }> {
-    return this.http.get<{ availableCount: number; unavailableCount: number }>(`${this.baseUrl}/availability`);
+    return this.http.delete<void>(`${this.baseUrl}/${id}`).pipe(catchError(handleApiError));
   }
 }
