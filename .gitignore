@@ -3,7 +3,7 @@
 # .gitignore — Official repository ignore rules
 # =============================================================================
 
-# NOTE: MEMORY.md and Architecture.md are deliberately NOT ignored.
+# NOTE: MEMORY.md and Architecture.md have been removed/moved (AI agent working files).
 # All other build artifacts, IDE files, environment files, and dependency
 # directories are ignored below.
 
@@ -52,6 +52,7 @@ dependency-reduced-pom.xml
 # Build artifacts — Frontend (Angular / npm)
 # -----------------------------------------------------------------------------
 node_modules/
+.angular/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
