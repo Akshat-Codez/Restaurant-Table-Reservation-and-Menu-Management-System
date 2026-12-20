@@ -43,14 +43,15 @@
 - [x] **Phase 3 — Angular Frontend — ALIGNED & BUILD VERIFIED:**
   - Added `provideZoneChangeDetection({ eventCoalescing: true })` in `frontend/src/main.ts` for Angular 21 change detection.
   - Aligned all 5 models and 5 services with backend DTOs and endpoints; added `api-error.util.ts` for centralized error extraction.
-  - Updated `DashboardComponent`, `DataTableComponent` (Details action), `StatusBadgeComponent`, all 4 master data pages (search, pagination, details card, validation, error/success alerts), and `ReservationsComponent` (Check Availability, Check-In, Complete, Cancel).
+  - Updated `DashboardComponent`, `NavBarComponent` (Angular-controlled mobile collapse toggle), `DataTableComponent` (Details action), `StatusBadgeComponent`, all 4 master data pages (search, pagination, details card, validation, error/success alerts), and `ReservationsComponent` (Check Availability, Check-In, Complete, Cancel).
   - `npm run build` (`ng build`) succeeded.
 - [x] **Phase 4 — Integration & Testing:**
   - `docs/Postman-Collection.json` — ready-to-import Postman collection (all 6 resources + availability + by-date)
   - `docs/API-Endpoint-Summary.md` — complete endpoint reference with status codes, business rules, error format
   - `docs/ER_DIAGRAM.md` — updated link to `docs/er-diagram.html`.
-  - MySQL80 running with `restaurant_db` loaded; backend (8080) and frontend (4200) verified via `curl` (HTTP 200).
-  - Remaining: capture remaining evidence screenshots in `docs/screenshots/`.
+  - Full end-to-end CRUD & business-rule verification passed via Angular proxy (`http://localhost:4200/api`) across all 5 entities (Create, Read, Update, Delete, Protected Delete `409`, Duplicate `409`, Over-capacity `409`, Overlap `409`, Check-In/Complete/Cancel transitions, Availability after cancel).
+  - Screenshots captured in `docs/screenshots/` via live Chrome CDP: `02-home-dashboard.png`, `03-create.png`, `04-read-list.png`, `05-update.png`, `06-delete-status.png`, `08-er-diagram.png`.
+  - Remaining manual screenshots (external desktop tools): `01-project-setup` (IDE/folder tree), `07-postman` (Postman request/response), and `08-mysql-workbench` (MySQL Workbench tables/rows).
 
 ### Phase 5 — Documentation & Submission (in progress)
 - docs/Postman-Collection.json ✓ created

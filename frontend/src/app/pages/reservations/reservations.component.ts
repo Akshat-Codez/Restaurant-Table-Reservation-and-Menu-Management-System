@@ -19,6 +19,13 @@ function timeRangeValidator(group: AbstractControl): ValidationErrors | null {
   return null;
 }
 
+function futureOrTodayDateValidator(control: AbstractControl): ValidationErrors | null {
+  const val = control.value;
+  if (!val) return null;
+  const today = new Date().toISOString().split('T')[0]!;
+  return val < today ? { pastDate: true } : null;
+}
+
 @Component({
   selector: 'app-reservations',
   standalone: true,
@@ -184,9 +191,15 @@ function timeRangeValidator(group: AbstractControl): ValidationErrors | null {
 
                   <div class="mb-3">
                     <label for="reservationDate" class="form-label fw-medium">Date <span class="text-danger">*</span></label>
-                    <input type="date" class="form-control" id="reservationDate" formControlName="reservationDate">
+                    <input type="date" class="form-control" id="reservationDate" formControlName="reservationDate" [min]="today">
                     @if (reservationForm.get('reservationDate')?.touched && reservationForm.get('reservationDate')?.errors) {
-                      <div class="text-danger small mt-1">Reservation date is required</div>
+                      <div class="text-danger small mt-1">
+                        @if (reservationForm.get('reservationDate')?.errors?.['required']) {
+                          Reservation date is required
+                        } @else if (reservationForm.get('reservationDate')?.errors?.['pastDate']) {
+                          Reservation date cannot be in the past
+                        }
+                      </div>
                     }
                   </div>
 
@@ -287,6 +300,7 @@ export class ReservationsComponent implements OnInit {
   searchTerm = signal('');
   currentPage = signal(1);
   readonly pageSize = 10;
+  readonly today = new Date().toISOString().split('T')[0]!;
 
   filteredReservations = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -323,7 +337,7 @@ export class ReservationsComponent implements OnInit {
     customerId: ['', Validators.required],
     tableId: ['', Validators.required],
     guestCount: [2, [Validators.required, Validators.min(1)]],
-    reservationDate: [new Date().toISOString().split('T')[0], Validators.required],
+    reservationDate: [this.today, [Validators.required, futureOrTodayDateValidator]],
     startTime: ['18:00', Validators.required],
     endTime: ['20:00', Validators.required],
     specialRequest: ['']

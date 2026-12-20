@@ -59,8 +59,12 @@ The Restaurant Table Reservation and Menu Management System is a full-stack appl
 After capturing, reference them here, e.g.:
 
 ```markdown
-![Dashboard](docs/screenshots/dashboard.png)
-![Reservations](docs/screenshots/reservations.png)
+![Dashboard](docs/screenshots/02-home-dashboard.png)
+![Create](docs/screenshots/03-create.png)
+![Read & Details](docs/screenshots/04-read-list.png)
+![Update](docs/screenshots/05-update.png)
+![Delete / Status](docs/screenshots/06-delete-status.png)
+![ER Diagram](docs/screenshots/08-er-diagram.png)
 ```
 
 ---
