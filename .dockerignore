@@ -1,0 +1,13 @@
+.git
+.antideploy.json
+.env
+.env.*
+**/node_modules
+**/target
+**/dist
+**/.angular
+**/application.properties
+**/application-local.properties
+**/application-secrets.properties
+**/application-dev.properties
+docs
