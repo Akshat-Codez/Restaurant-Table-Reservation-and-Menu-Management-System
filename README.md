@@ -282,29 +282,8 @@ See [`backend/src/main/resources/schema.sql`](backend/src/main/resources/schema.
   4. Attempt guest count above table capacity → verify `409 Conflict` rejection
   5. Check in, complete, or cancel a reservation → verify table availability and MySQL persistence across restarts
 
----
 
-## Project Rules
 
-See [`rules.md`](rules.md) for what to build, what to avoid (libraries, errors), and AI boundaries.
-
----
-
-## Development Phases
-
-See [`Phases.md`](Phases.md) for the multi-phase development plan.
-
----
-
-## Design System
-
-See [`design.md`](design.md) for colors, theme, typography, and UI design guidelines.
-
----
-
-## Project Memory
-
-See [`MEMORY.md`](MEMORY.md) for progress tracking — updated after each completed task.
 
 ---
 
