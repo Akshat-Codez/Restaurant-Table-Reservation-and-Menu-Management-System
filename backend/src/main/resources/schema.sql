@@ -26,7 +26,9 @@ CREATE TABLE menu_item (
     item_code      VARCHAR(50) NOT NULL UNIQUE,
     item_name      VARCHAR(150) NOT NULL,
     category_id    INT NOT NULL,
-    price          DECIMAL(10,2) NOT NULL,
+    price          DECIMAL(10,2) NULL,
+    description    TEXT,
+    archived       BOOLEAN NOT NULL DEFAULT FALSE,
     dietary_label  VARCHAR(50),
     availability_status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE',
     created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -85,21 +87,34 @@ CREATE TABLE reservation (
 -- --------------------------------------------------------
 
 INSERT INTO menu_category (category_name, description, active) VALUES
-('Starters', 'Appetizers and small plates to begin your meal', TRUE),
-('Main Course', 'Hearty entrees and signature dishes', TRUE),
-('Desserts', 'Sweet treats to finish your meal', TRUE),
-('Beverages', 'Hot and cold drinks', TRUE);
+('Chinese Starters', 'Pure vegetarian Chinese starters', TRUE),
+('Noodles', 'Egg-free vegetarian noodles', TRUE),
+('Rice and Combos', 'Pure vegetarian rice and combos', TRUE),
+('Special Fusion Dishes', 'Pure vegetarian fusion dishes', TRUE),
+('Desserts', 'Egg-free vegetarian desserts', TRUE);
 
-INSERT INTO menu_item (item_code, item_name, category_id, price, dietary_label, availability_status) VALUES
-('STR-001', 'Caesar Salad', 1, 8.50, 'Vegetarian', 'AVAILABLE'),
-('STR-002', 'Bruschetta', 1, 6.00, 'Vegetarian', 'AVAILABLE'),
-('MCR-001', 'Grilled Salmon', 2, 22.00, 'Gluten-Free', 'AVAILABLE'),
-('MCR-002', 'Margherita Pizza', 2, 14.00, 'Vegetarian', 'AVAILABLE'),
-('MCR-003', 'Beef Burger', 2, 16.00, NULL, 'AVAILABLE'),
-('DES-001', 'Tiramisu', 3, 7.50, 'Vegetarian', 'AVAILABLE'),
-('DES-002', 'Cheesecake', 3, 6.50, 'Vegetarian', 'AVAILABLE'),
-('BEV-001', 'Espresso', 4, 3.00, NULL, 'AVAILABLE'),
-('BEV-002', 'Fresh Orange Juice', 4, 4.00, NULL, 'AVAILABLE');
+INSERT INTO menu_item (item_code, item_name, category_id, price, dietary_label, availability_status, description, archived) VALUES
+('PV-001', 'Chilli Paneer – Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), 215, 'Pure Vegetarian', 'AVAILABLE', 'Soft paneer cubes tossed in a sweet, spicy and tangy vegetarian chilli sauce.', FALSE),
+('PV-002', 'Chilli Paneer – Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Paneer cubes cooked in a rich, spicy and tangy vegetarian Indo-Chinese gravy.', FALSE),
+('PV-003', 'Gobi Manchurian – Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), 175, 'Pure Vegetarian', 'AVAILABLE', 'Crispy cauliflower florets tossed in vegetarian Manchurian sauce.', FALSE),
+('PV-004', 'Gobi Manchurian – Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy cauliflower in a flavourful vegetarian Manchurian gravy.', FALSE),
+('PV-005', 'Chilli Baby Corn – Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy baby corn tossed with capsicum, onions and spicy tangy vegetarian sauce.', FALSE),
+('PV-006', 'Chilli Baby Corn – Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Baby corn cooked in a spicy vegetarian Indo-Chinese gravy.', FALSE),
+('PV-007', 'Chinese Style Stir-Fried Vegetables', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Fresh seasonal vegetables stir-fried with vegetarian Chinese sauces and spices.', FALSE),
+('PV-008', 'Veg Spring Rolls', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy egg-free vegetable rolls served with vegetarian dipping sauce.', FALSE),
+('PV-009', 'Veg Hakka Noodles', (SELECT category_id FROM menu_category WHERE category_name = 'Noodles'), 165, 'Pure Vegetarian', 'AVAILABLE', 'Egg-free noodles stir-fried with fresh vegetables and Indo-Chinese flavours.', FALSE),
+('PV-010', 'Veg Schezwan Noodles', (SELECT category_id FROM menu_category WHERE category_name = 'Noodles'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Spicy egg-free noodles tossed with vegetables and vegetarian Schezwan sauce.', FALSE),
+('PV-011', 'Mushroom Noodles', (SELECT category_id FROM menu_category WHERE category_name = 'Noodles'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free noodles stir-fried with mushrooms and rich vegetarian savoury sauce.', FALSE),
+('PV-012', 'Veg Singapore Noodles', (SELECT category_id FROM menu_category WHERE category_name = 'Noodles'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free noodles stir-fried with vegetables and tangy, spicy Singapore-style seasoning.', FALSE),
+('PV-013', 'Chilli Garlic Noodles', (SELECT category_id FROM menu_category WHERE category_name = 'Noodles'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free noodles tossed with fresh garlic, vegetables and vegetarian chilli sauce.', FALSE),
+('PV-014', 'Veg Fried Rice', (SELECT category_id FROM menu_category WHERE category_name = 'Rice and Combos'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free fried rice tossed with vegetables, garlic and Chinese spices.', FALSE),
+('PV-015', 'Veg Schezwan Fried Rice', (SELECT category_id FROM menu_category WHERE category_name = 'Rice and Combos'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Spicy egg-free fried rice with vegetables and vegetarian Schezwan sauce.', FALSE),
+('PV-016', 'Fried Rice and Veg Manchurian Combo', (SELECT category_id FROM menu_category WHERE category_name = 'Rice and Combos'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Vegetable fried rice served with a side of vegetarian Manchurian, without egg.', FALSE),
+('PV-017', 'Veg Paneer Lollipop', (SELECT category_id FROM menu_category WHERE category_name = 'Special Fusion Dishes'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy egg-free paneer bites coated in a sweet and spicy vegetarian sauce.', FALSE),
+('PV-018', 'American Veg Chop Suey', (SELECT category_id FROM menu_category WHERE category_name = 'Special Fusion Dishes'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy egg-free noodles served with a rich sweet and tangy vegetable sauce.', FALSE),
+('PV-019', 'Chocolate-Topped Strawberry Cheesecake', (SELECT category_id FROM menu_category WHERE category_name = 'Desserts'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free cheesecake made with vegetarian cheese and no gelatin, topped with chocolate and fresh strawberries.', FALSE),
+('PV-020', 'Lemon Blueberry Trifle', (SELECT category_id FROM menu_category WHERE category_name = 'Desserts'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free sponge layered with egg-free lemon curd and blueberries, without gelatin.', FALSE),
+('PV-021', 'Pastel Cupcakes with Fresh Fruit', (SELECT category_id FROM menu_category WHERE category_name = 'Desserts'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Egg-free soft cupcakes decorated with fresh fruits and edible flowers.', FALSE);
 
 INSERT INTO dining_table (table_number, seating_capacity, section_name, table_status) VALUES
 ('T1', 2, 'Window', 'AVAILABLE'),
@@ -110,11 +125,16 @@ INSERT INTO dining_table (table_number, seating_capacity, section_name, table_st
 ('T6', 2, 'Patio', 'AVAILABLE');
 
 INSERT INTO customer (customer_name, phone, email, notes) VALUES
-('Alice Johnson', '+1-555-0101', 'alice@example.com', 'Prefers window seating'),
-('Bob Smith', '+1-555-0102', 'bob@example.com', NULL),
-('Carol Davis', '+1-555-0103', 'carol@example.com', 'Allergic to nuts'),
-('David Wilson', '+1-555-0104', 'david@example.com', NULL),
-('Eve Martinez', '+1-555-0105', 'eve@example.com', 'Regular customer');
+('Ayesha Sharma', '+91-9876543210', 'ayesha.sharma@example.in', 'Prefers window seating'),
+('Naysh Verma', '+91-9876543211', 'naysh.verma@example.in', NULL),
+('Yashi Patel', '+91-9876543212', 'yashi.patel@example.in', 'Vegetarian only'),
+('Vivek Nair', '+91-9876543213', 'vivek.nair@example.in', NULL),
+('Rammohan Rao', '+91-9876543214', 'rammohan.rao@example.in', 'Regular customer'),
+('Virat Malhotra', '+91-9876543215', 'virat.malhotra@example.in', 'Corner table preferred'),
+('Mohit Gupta', '+91-9876543216', 'mohit.gupta@example.in', NULL),
+('Samarth Joshi', '+91-9876543217', 'samarth.joshi@example.in', 'Allergic to peanuts'),
+('Alice Johnson', '+91-9811122233', 'alice.johnson@example.com', 'Prefers quiet section'),
+('Bob Smith', '+91-9822233344', 'bob.smith@example.com', NULL);
 
 -- Reservations reference customer and table IDs that exist above.
 -- (Reservation sample data intentionally omitted; created via the API in Phase 2.)

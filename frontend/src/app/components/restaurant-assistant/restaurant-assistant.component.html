@@ -1,0 +1,82 @@
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="assistant-sparkle" viewBox="0 0 24 24"><path d="M12 2.5 14.5 9 21 11.5 14.5 14 12 20.5 9.5 14 3 11.5 9.5 9 12 2.5Z"/><path d="m19 2 .9 2.1L22 5l-2.1.9L19 8l-.9-2.1L16 5l2.1-.9L19 2Z"/></symbol>
+  <symbol id="assistant-tables" viewBox="0 0 24 24"><path d="M3 7h18v5H3zM6 12v8m12-8v8"/></symbol>
+  <symbol id="assistant-orders" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6"/></symbol>
+  <symbol id="assistant-calendar" viewBox="0 0 24 24"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16"/></symbol>
+  <symbol id="assistant-menu" viewBox="0 0 24 24"><path d="M5 3v7m3-7v7m-6-7v5c0 3 6 3 6 0M5 11v10M17 3c-4 4-4 9 0 10v8m0-18v10"/></symbol>
+  <symbol id="assistant-send" viewBox="0 0 24 24"><path d="m3 3 19 9-19 9 4-9-4-9Zm4 9h15"/></symbol>
+</svg>
+
+<button type="button" class="launcher" (click)="togglePanel()" [attr.aria-expanded]="open"
+  aria-label="AI Assistant" aria-controls="restaurant-assistant-panel" title="AI Assistant">
+  <svg class="sparkle" aria-hidden="true"><use href="#assistant-sparkle"/></svg>
+  <span class="launcher-tooltip" aria-hidden="true">AI Assistant</span>
+</button>
+
+@if (open) {
+  <section id="restaurant-assistant-panel" class="panel" aria-label="Restaurant AI Assistant">
+    <header class="panel-header">
+      <div class="header-icon"><svg class="sparkle" aria-hidden="true"><use href="#assistant-sparkle"/></svg></div>
+      <div class="header-title">
+        <strong>Restaurant AI Assistant</strong>
+        <small>Your intelligent restaurant companion</small>
+        <span class="connection" [class.offline]="connection === 'offline'">
+          <i></i>{{ connection === 'connected' ? 'Connected' : connection === 'offline' ? 'Offline' : 'Ready' }}
+        </span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-button" (click)="close()" aria-label="Minimize assistant" title="Minimize">−</button>
+        <button type="button" class="icon-button" (click)="close()" aria-label="Close assistant" title="Close">×</button>
+      </div>
+    </header>
+    <div class="history" role="log" aria-live="polite">
+      @if (messages.length === 0) {
+        <div class="welcome">
+          <div class="welcome-icon"><svg class="sparkle" aria-hidden="true"><use href="#assistant-sparkle"/></svg></div>
+          <h2>Hello! How can I help you today?</h2>
+          <p>Manage your restaurant using simple text or voice commands.</p>
+        </div>
+        <div class="suggestions">
+          @for (suggestion of suggestions; track suggestion.title) {
+            <button type="button" class="suggestion" (click)="useSuggestion(suggestion.command)">
+              <span class="suggestion-icon">
+                <svg class="line-icon" aria-hidden="true"><use [attr.href]="'#assistant-' + suggestion.icon"/></svg>
+              </span>
+              <span><strong>{{ suggestion.title }}</strong><small>{{ suggestion.command }}</small></span>
+            </button>
+          }
+        </div>
+      }
+      @for (message of messages; track $index) {
+        <div class="bubble" [class.staff]="message.speaker === 'staff'"
+          [class.issue]="message.status === 'UNAVAILABLE'" [class.success]="message.status === 'SUCCESS'">
+          <div class="message-meta">
+            <small>{{ message.speaker === 'staff' ? 'You' : 'Assistant' }}</small>
+            @if (message.time) { <time>{{ message.time }}</time> }
+          </div>
+          <span>{{ message.text }}</span>
+          @if (message.confirmationToken) {
+            <button type="button" class="secondary" [disabled]="pending" (click)="confirm(message)">Confirm change</button>
+          }
+          @if (message.status === 'BILL_READY') {
+            <button type="button" class="secondary" (click)="printBill(message)">Print bill</button>
+          }
+        </div>
+      }
+      @if (pending) {
+        <p class="processing"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Processing…</p>
+      }
+    </div>
+    <form class="composer" (ngSubmit)="send()">
+      <label for="assistant-draft" class="visually-hidden">Your question</label>
+      <textarea id="assistant-draft" name="draft" [(ngModel)]="draft" maxlength="1000"
+        (keydown.enter)="handleEnter($event)"
+        rows="2" placeholder="Type a command"></textarea>
+      <div class="actions">
+        <button type="submit" class="send" [disabled]="pending || !draft.trim()">
+          Send <svg class="line-icon" aria-hidden="true"><use href="#assistant-send"/></svg>
+        </button>
+      </div>
+    </form>
+  </section>
+}

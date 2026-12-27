@@ -7,8 +7,6 @@ import { MenuItemService } from '../../services/menu-item.service';
 import { CustomerService } from '../../services/customer.service';
 import { Reservation } from '../../models/reservation.model';
 import { DiningTable } from '../../models/dining-table.model';
-import { MenuItem } from '../../models/menu-item.model';
-import { Customer } from '../../models/customer.model';
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 
 @Component({
@@ -40,7 +38,7 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                 <div class="d-flex justify-content-between align-items-start">
                   <div>
                     <p class="text-muted mb-1 small">Today's Reservations</p>
-                    <h2 class="mb-0">{{ todayReservations?.length || 0 }}</h2>
+                    <h2 class="mb-0">{{ todayReservations.length }}</h2>
                   </div>
                   <div class="bg-primary bg-opacity-10 p-3 rounded">
                     <svg width="24" height="24" fill="var(--primary)" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
@@ -109,7 +107,7 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                   <div class="d-flex justify-content-center p-5">
                     <div class="spinner-border text-primary"></div>
                   </div>
-                } @else if (todayReservations?.length === 0) {
+                } @else if (todayReservations.length === 0) {
                   <div class="text-center p-5 text-muted">
                     No reservations for today
                   </div>

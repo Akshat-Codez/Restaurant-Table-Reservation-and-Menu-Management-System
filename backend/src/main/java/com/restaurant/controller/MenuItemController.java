@@ -59,4 +59,10 @@ public class MenuItemController {
         menuItemService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}/availability")
+    public ResponseEntity<MenuItemDTO> setAvailability(@PathVariable Integer id, @RequestParam boolean available) {
+        MenuItemDTO updated = menuItemService.setAvailability(id, available);
+        return ResponseEntity.ok(updated);
+    }
 }

@@ -69,7 +69,7 @@ import { ConfirmationDialogComponent } from '../../components/confirmation-dialo
                 <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
                   <div class="mb-3">
                     <label for="customerName" class="form-label fw-medium">Customer Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="customerName" formControlName="customerName" placeholder="e.g., Alice Johnson">
+                    <input type="text" class="form-control" id="customerName" formControlName="customerName" placeholder="e.g., Ayesha Sharma">
                     @if (customerForm.get('customerName')?.touched && customerForm.get('customerName')?.errors) {
                       <div class="text-danger small mt-1">
                         @if (customerForm.get('customerName')?.errors?.['required']) {
@@ -83,13 +83,13 @@ import { ConfirmationDialogComponent } from '../../components/confirmation-dialo
 
                   <div class="mb-3">
                     <label for="phone" class="form-label fw-medium">Phone <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="phone" formControlName="phone" placeholder="e.g., +1-555-0123">
+                    <input type="text" class="form-control" id="phone" formControlName="phone" placeholder="e.g., +91-9876543210">
                     @if (customerForm.get('phone')?.touched && customerForm.get('phone')?.errors) {
                       <div class="text-danger small mt-1">
                         @if (customerForm.get('phone')?.errors?.['required']) {
                           Phone number is required
                         } @else if (customerForm.get('phone')?.errors?.['pattern']) {
-                          Enter a valid phone number (7–30 digits, +, -, or spaces)
+                          Enter a valid Indian phone number (e.g., +91-9876543210)
                         }
                       </div>
                     }
@@ -97,7 +97,7 @@ import { ConfirmationDialogComponent } from '../../components/confirmation-dialo
 
                   <div class="mb-3">
                     <label for="email" class="form-label fw-medium">Email</label>
-                    <input type="email" class="form-control" id="email" formControlName="email" placeholder="e.g., alice@example.com">
+                    <input type="email" class="form-control" id="email" formControlName="email" placeholder="e.g., ayesha@example.in">
                     @if (customerForm.get('email')?.touched && customerForm.get('email')?.errors) {
                       <div class="text-danger small mt-1">Please enter a valid email address</div>
                     }
@@ -198,7 +198,7 @@ export class CustomersComponent implements OnInit {
 
   customerForm: FormGroup = this.fb.group({
     customerName: ['', [Validators.required, Validators.maxLength(150)]],
-    phone: ['', [Validators.required, Validators.pattern(/^[+0-9()\-\s]{7,30}$/)]],
+    phone: ['', [Validators.required, Validators.pattern(/^(\+91[\-\s]?)?[6-9]\d{9}$/)]],
     email: ['', [Validators.email, Validators.maxLength(150)]],
     notes: ['']
   });

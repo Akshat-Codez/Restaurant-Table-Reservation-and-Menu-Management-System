@@ -30,8 +30,14 @@ public class MenuItem {
     @Column(name = "category_id", nullable = false)
     private Integer categoryId;
 
-    @Column(name = "price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "price", precision = 10, scale = 2)
     private BigDecimal price;
+
+    @Column(columnDefinition = "TEXT") private String description;
+    @Column(nullable = false) private boolean archived;
+    public String getDescription() { return description; }
+    public void setDescription(String value) { description = value; }
+    public boolean isArchived() { return archived; }
 
     @Column(name = "dietary_label", length = 50)
     private String dietaryLabel;

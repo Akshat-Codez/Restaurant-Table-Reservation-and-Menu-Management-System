@@ -27,6 +27,7 @@ public class MenuItemService {
     public List<MenuItemDTO> findAll() {
         return menuItemRepository.findAll()
                 .stream()
+                .filter(item -> !item.isArchived())
                 .map(this::toDto)
                 .toList();
     }
@@ -34,6 +35,7 @@ public class MenuItemService {
     @Transactional(readOnly = true)
     public List<MenuItemDTO> findByAvailabilityStatus(String availabilityStatus) {
         return menuItemRepository.findByAvailabilityStatus(availabilityStatus).stream()
+                .filter(item -> !item.isArchived())
                 .map(this::toDto)
                 .toList();
     }
@@ -48,6 +50,7 @@ public class MenuItemService {
     @Transactional(readOnly = true)
     public List<MenuItemDTO> findByCategory(Integer categoryId) {
         return menuItemRepository.findByCategoryId(categoryId).stream()
+                .filter(item -> !item.isArchived())
                 .map(this::toDto)
                 .toList();
     }
@@ -94,13 +97,14 @@ public class MenuItemService {
         }
         item.setCategoryId(request.getCategoryId());
 
-        if (request.getPrice() == null) {
+        if (request.getPrice() == null && !"UNAVAILABLE".equals(request.getAvailabilityStatus())) {
             throw new BusinessRuleException("Price is required for a menu item");
         }
-        if (request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+        if (request.getPrice() != null && request.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessRuleException("Price must be greater than zero");
         }
         item.setPrice(request.getPrice());
+        item.setDescription(request.getDescription());
 
         item.setDietaryLabel(request.getDietaryLabel());
 

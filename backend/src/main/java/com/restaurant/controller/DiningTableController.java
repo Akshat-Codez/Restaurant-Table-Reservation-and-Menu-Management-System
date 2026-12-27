@@ -55,4 +55,10 @@ public class DiningTableController {
         diningTableService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<DiningTableDTO> setStatus(@PathVariable Integer id, @RequestParam String tableStatus) {
+        DiningTableDTO updated = diningTableService.setStatus(id, tableStatus);
+        return ResponseEntity.ok(updated);
+    }
 }

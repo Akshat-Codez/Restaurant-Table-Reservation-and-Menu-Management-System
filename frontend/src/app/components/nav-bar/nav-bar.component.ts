@@ -6,7 +6,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   standalone: true,
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary);">
+    <nav class="navbar navbar-expand-lg navbar-dark">
       <div class="container">
         <a class="navbar-brand" routerLink="/dashboard" (click)="menuOpen = false">
           <svg class="me-2" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">

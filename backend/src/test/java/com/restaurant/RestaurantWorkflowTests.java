@@ -43,7 +43,7 @@ class RestaurantWorkflowTests {
     void menuItemIncludesCategoryName() throws Exception {
         mockMvc.perform(get("/api/menu-items/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.categoryName").value("Starters"));
+                .andExpect(jsonPath("$.categoryName").value("Chinese Starters"));
     }
 
     @Test
@@ -82,7 +82,7 @@ class RestaurantWorkflowTests {
         mockMvc.perform(post("/api/reservations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(overCapacity))
-                .andExpect(status().isConflict())
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("seating capacity")));
 
         // 2. Valid reservation creation
@@ -101,7 +101,7 @@ class RestaurantWorkflowTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(validRes))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.customerName").value("Alice Johnson"))
+                .andExpect(jsonPath("$.customerName").value("Ayesha Sharma"))
                 .andExpect(jsonPath("$.tableNumber").value("T1"))
                 .andExpect(jsonPath("$.status").value("BOOKED"))
                 .andReturn();

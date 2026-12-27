@@ -253,7 +253,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerName\": \"New Customer\",\n  \"phone\": \"+1-555-0000\",\n  \"email\": \"new@example.com\",\n  \"notes\": \"First visit\"\n}"
+              "raw": "{\n  \"customerName\": \"Rohan Kulkarni\",\n  \"phone\": \"+91-9876501234\",\n  \"email\": \"rohan@example.in\",\n  \"notes\": \"First visit\"\n}"
             },
             "description": "Creates a new customer. Returns 201 Created."
           }
@@ -271,7 +271,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"customerName\": \"Updated Customer\",\n  \"phone\": \"+1-555-0001\",\n  \"email\": \"updated@example.com\",\n  \"notes\": \"Updated notes\"\n}"
+              "raw": "{\n  \"customerName\": \"Ayesha Sharma\",\n  \"phone\": \"+91-9876543210\",\n  \"email\": \"ayesha.updated@example.in\",\n  \"notes\": \"Updated notes\"\n}"
             },
             "description": "Updates an existing customer. Returns 200 OK."
           }

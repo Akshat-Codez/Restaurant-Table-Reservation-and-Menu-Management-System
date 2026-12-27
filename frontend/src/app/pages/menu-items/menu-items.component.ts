@@ -100,6 +100,13 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                   </div>
 
                   <div class="mb-3 row">
+                    <div class="col-12">
+                      <label for="description" class="form-label">Description</label>
+                      <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
+                    </div>
+                  </div>
+
+                  <div class="mb-3 row">
                     <div class="col-md-6">
                       <label for="price" class="form-label fw-medium">Price <span class="text-danger">*</span></label>
                       <input type="number" class="form-control" id="price" formControlName="price" step="0.01" min="0.01" placeholder="0.00">
@@ -161,7 +168,8 @@ import { StatusBadgeComponent } from '../../components/status-badge/status-badge
                   <p class="mb-1"><strong>Code:</strong> {{ selectedItem.itemCode }}</p>
                   <p class="mb-1"><strong>Name:</strong> {{ selectedItem.itemName }}</p>
                   <p class="mb-1"><strong>Category:</strong> {{ selectedItem.categoryName || ('#' + selectedItem.categoryId) }}</p>
-                  <p class="mb-1"><strong>Price:</strong> {{ selectedItem.price | currency }}</p>
+                  <p class="mb-1"><strong>Description:</strong> {{ selectedItem.description || '—' }}</p>
+                  <p class="mb-1"><strong>Price:</strong> {{ selectedItem.price === null ? 'Set price' : (selectedItem.price | currency:'INR':'symbol':'1.2-2') }}</p>
                   <p class="mb-1"><strong>Dietary Label:</strong> {{ selectedItem.dietaryLabel || '—' }}</p>
                   <p class="mb-0"><strong>Status:</strong> <app-status-badge [status]="selectedItem.availabilityStatus" type="item" /></p>
                 </div>
@@ -224,7 +232,7 @@ export class MenuItemsComponent implements OnInit {
     { key: 'itemCode', header: 'Code' },
     { key: 'itemName', header: 'Name' },
     { key: 'categoryName', header: 'Category' },
-    { key: 'price', header: 'Price', type: 'currency' },
+    { key: 'price', header: 'Price', format: value => value == null ? 'Set price' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value) },
     { key: 'availabilityStatus', header: 'Status', type: 'status', width: '110px' },
     { key: 'actions', header: 'Actions', type: 'actions', width: '130px' }
   ];
@@ -232,6 +240,7 @@ export class MenuItemsComponent implements OnInit {
   itemForm: FormGroup = this.fb.group({
     itemCode: ['', [Validators.required, Validators.maxLength(50)]],
     itemName: ['', [Validators.required, Validators.maxLength(150)]],
+    description: [''],
     categoryId: ['', Validators.required],
     price: [null, [Validators.required, Validators.min(0.01)]],
     dietaryLabel: ['', Validators.maxLength(50)],
@@ -303,6 +312,7 @@ export class MenuItemsComponent implements OnInit {
     this.itemForm.patchValue({
       itemCode: item.itemCode,
       itemName: item.itemName,
+      description: item.description || '',
       categoryId: item.categoryId,
       price: item.price,
       dietaryLabel: item.dietaryLabel || '',

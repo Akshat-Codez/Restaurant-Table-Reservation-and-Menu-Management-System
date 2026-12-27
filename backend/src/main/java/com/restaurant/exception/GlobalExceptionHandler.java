@@ -31,6 +31,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex, jakarta.servlet.http.HttpServletRequest request) {
+        String message = ex.getMessage().toLowerCase();
+        // Return 400 Bad Request for capacity and missing field violations
+        // These should be client errors, not conflicts
+        if (message.contains("exceeds the seating capacity")
+                || message.contains("customer is required")
+                || message.contains("guest count must be greater")) {
+            return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request.getRequestURI());
+        }
         return build(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
     }
 

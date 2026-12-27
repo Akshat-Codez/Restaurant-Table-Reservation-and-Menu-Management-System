@@ -11,6 +11,9 @@ public class MenuItemDTO {
     private Integer menuItemId;
     private String itemCode;
     private String itemName;
+    private String description;
+    public String getDescription() { return description; }
+    public void setDescription(String value) { description = value; }
     private Integer categoryId;
     private String categoryName;
     private BigDecimal price;
@@ -37,7 +40,7 @@ public class MenuItemDTO {
     }
 
     public static MenuItemDTO from(com.restaurant.entity.MenuItem entity) {
-        return new MenuItemDTO(
+        var dto = new MenuItemDTO(
                 entity.getMenuItemId(),
                 entity.getItemCode(),
                 entity.getItemName(),
@@ -47,6 +50,8 @@ public class MenuItemDTO {
                 entity.getAvailabilityStatus(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt());
+        dto.setDescription(entity.getDescription());
+        return dto;
     }
 
     public Integer getMenuItemId() {

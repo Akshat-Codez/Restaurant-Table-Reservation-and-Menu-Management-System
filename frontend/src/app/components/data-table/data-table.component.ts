@@ -192,8 +192,9 @@ export class DataTableComponent {
     return pages;
   }
 
-  formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value || 0);
+  formatCurrency(value: number | null | undefined): string {
+    if (value === null || value === undefined) return 'Set price';
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
   }
 
   formatDate(value: string): string {

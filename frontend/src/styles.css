@@ -1,158 +1,113 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
-
 :root {
-  --primary: #1A5F7A;
-  --primary-light: #2B8A9E;
-  --secondary: #6C757D;
-  --success: #28A745;
-  --danger: #DC3545;
-  --warning: #FFC107;
-  --info: #17A2B8;
-  --light: #F8F9FA;
-  --dark: #343A40;
+  color-scheme: dark;
+  --primary: #F2751F;
+  --primary-hover: #ff9148;
+  --secondary: #762C18;
+  --success: #7A8A37;
+  --background: #101211;
+  --surface: #1b1b19;
+  --surface-secondary: #351B15;
+  --text-primary: #ECECEC;
+  --text-secondary: #A5A5A0;
+  --border: #42352F;
+  --danger: #b7473c;
+  --warning: #e6a04b;
+  --info: #c68858;
+  --bs-body-bg: var(--background);
+  --bs-body-color: var(--text-primary);
+  --bs-secondary-color: var(--text-secondary);
+  --bs-border-color: var(--border);
+  --bs-tertiary-bg: var(--surface-secondary);
+  --bs-primary-rgb: 242, 117, 31;
+  --bs-success-rgb: 122, 138, 55;
+  --bs-secondary-rgb: 118, 44, 24;
+  --bs-danger-rgb: 183, 71, 60;
+  --bs-warning-rgb: 230, 160, 75;
+  --bs-info-rgb: 198, 136, 88;
 }
-
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #F8F9FA;
-  color: #343A40;
+  background: var(--background);
+  color: var(--text-primary);
   min-height: 100vh;
 }
-
-.navbar-brand {
-  font-weight: 600;
-  font-size: 1.25rem;
+.navbar {
+  background: var(--surface-secondary); border-bottom: 1px solid var(--border);
+  --bs-navbar-color: var(--text-primary); --bs-navbar-hover-color: var(--text-primary);
+  --bs-navbar-active-color: var(--primary); --bs-navbar-brand-color: var(--text-primary);
+  --bs-navbar-brand-hover-color: var(--primary);
 }
-
-.card {
-  border: 1px solid #DEE2E6;
-  border-radius: 0.5rem;
-  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+.navbar-brand { font-weight: 600; font-size: 1.25rem; color: var(--text-primary); }
+.navbar .nav-link { color: var(--text-primary); border-radius: .35rem; }
+.navbar .nav-link:hover, .navbar .nav-link:focus { background: var(--secondary); color: var(--text-primary); }
+.navbar .nav-link.active { color: var(--primary); font-weight: 600; }
+.card, .modal-content, .dropdown-menu, .toast, .list-group-item {
+  background: var(--surface); color: var(--text-primary); border-color: var(--border);
 }
-
-.card-header {
-  background-color: #FFFFFF;
-  border-bottom: 1px solid #DEE2E6;
-  font-weight: 600;
-}
-
+.card { border: 1px solid var(--border); border-radius: .5rem; box-shadow: 0 .2rem .6rem #0004; }
+.card-header, .modal-header, .modal-footer { background: var(--surface-secondary); border-color: var(--border); }
+.card-header { font-weight: 600; }
+.page-header { padding: 1.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.page-title { margin: 0; font-size: 1.75rem; font-weight: 600; color: var(--primary); }
+.search-box { max-width: 300px; }
 .btn-primary {
-  background-color: var(--primary);
-  border-color: var(--primary);
+  --bs-btn-color: var(--background); --bs-btn-bg: var(--primary); --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--background); --bs-btn-hover-bg: var(--primary-hover); --bs-btn-hover-border-color: var(--primary-hover);
+  --bs-btn-active-color: var(--background); --bs-btn-active-bg: var(--primary-hover); --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-disabled-bg: var(--primary); --bs-btn-disabled-border-color: var(--primary);
 }
-
-.btn-primary:hover {
-  background-color: var(--primary-light);
-  border-color: var(--primary-light);
+.btn-secondary { --bs-btn-bg: var(--secondary); --bs-btn-border-color: var(--secondary); --bs-btn-color: var(--text-primary); }
+.btn-success { --bs-btn-bg: var(--success); --bs-btn-border-color: var(--success); --bs-btn-color: var(--background); --bs-btn-hover-color: var(--background); --bs-btn-hover-bg: #92a24a; --bs-btn-hover-border-color: #92a24a; }
+.btn-danger { --bs-btn-bg: var(--danger); --bs-btn-border-color: var(--danger); --bs-btn-color: #fff; }
+.btn-outline-primary { --bs-btn-color: var(--primary); --bs-btn-border-color: var(--primary); --bs-btn-hover-bg: var(--primary); --bs-btn-hover-border-color: var(--primary); --bs-btn-hover-color: var(--background); --bs-btn-active-bg: var(--primary); --bs-btn-active-color: var(--background); }
+.btn-outline-secondary { --bs-btn-color: var(--text-secondary); --bs-btn-border-color: var(--border); --bs-btn-hover-bg: var(--secondary); --bs-btn-hover-color: var(--text-primary); }
+.btn-outline-danger { --bs-btn-color: #f3988e; --bs-btn-border-color: var(--danger); --bs-btn-hover-bg: var(--danger); }
+.btn-outline-success { --bs-btn-color: #b9ca78; --bs-btn-border-color: var(--success); --bs-btn-hover-bg: var(--success); --bs-btn-hover-color: var(--background); --bs-btn-hover-border-color: var(--success); }
+.btn-outline-info { --bs-btn-color: #efb98b; --bs-btn-border-color: var(--info); --bs-btn-hover-bg: var(--info); --bs-btn-hover-color: var(--background); --bs-btn-hover-border-color: var(--info); }
+.form-control, .form-select, .input-group-text {
+  background-color: var(--background); color: var(--text-primary); border-color: var(--border);
 }
-
-.btn-success {
-  background-color: var(--success);
-  border-color: var(--success);
-}
-
-.btn-danger {
-  background-color: var(--danger);
-  border-color: var(--danger);
-}
-
+.form-control::placeholder { color: var(--text-secondary); opacity: 1; }
+.form-control:focus, .form-select:focus { background-color: var(--background); color: var(--text-primary); border-color: var(--primary); box-shadow: 0 0 0 .2rem #f2751f40; }
+.form-control:disabled, .form-select:disabled { background: var(--surface); color: var(--text-secondary); }
+.form-select option { background: var(--surface); color: var(--text-primary); }
 .table {
   margin-bottom: 0;
+  --bs-table-bg: var(--surface); --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border); --bs-table-striped-bg: #25211e;
+  --bs-table-striped-color: var(--text-primary); --bs-table-hover-bg: #351b15;
+  --bs-table-hover-color: var(--text-primary);
 }
-
-.table th {
-  background-color: #F8F9FA;
-  font-weight: 600;
-  border-top: none;
-}
-
-.table-striped > tbody > tr:nth-of-type(odd) > * {
-  background-color: rgba(26, 95, 122, 0.03);
-}
-
-.form-control:focus,
-.form-select:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 0.2rem rgba(26, 95, 122, 0.25);
-}
-
-.badge {
-  font-size: 0.75rem;
-  padding: 0.35em 0.65em;
-  border-radius: 0.375rem;
-}
-
-.badge.bg-primary { background-color: var(--primary) !important; }
-.badge.bg-success { background-color: var(--success) !important; }
-.badge.bg-danger { background-color: var(--danger) !important; }
-.badge.bg-warning { background-color: var(--warning) !important; color: #000 !important; }
-.badge.bg-info { background-color: var(--info) !important; }
-.badge.bg-secondary { background-color: var(--secondary) !important; }
-
-.page-link {
-  color: var(--primary);
-}
-
-.page-item.active .page-link {
-  background-color: var(--primary);
-  border-color: var(--primary);
-}
-
-.alert {
-  border-radius: 0.5rem;
-  border: none;
-}
-
-.modal-content {
-  border-radius: 0.5rem;
-  border: none;
-}
-
-.modal-header {
-  border-bottom: 1px solid #DEE2E6;
-}
-
-.modal-footer {
-  border-top: 1px solid #DEE2E6;
-}
-
-.spinner-border {
-  width: 3rem;
-  height: 3rem;
-}
-
-.toast {
-  border-radius: 0.5rem;
-}
-
-.page-header {
-  padding: 1.5rem 0;
-  border-bottom: 1px solid #DEE2E6;
-  margin-bottom: 1.5rem;
-}
-
-.page-title {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.search-box {
-  max-width: 300px;
-}
-
-.status-badge {
-  font-size: 0.7rem;
-  padding: 0.25em 0.5em;
-  border-radius: 1rem;
-}
-
-.status-booked { background-color: #E3F2FD; color: #1565C0; }
-.status-seated { background-color: #E8F5E9; color: #2E7D32; }
-.status-completed { background-color: #ECEFF1; color: #455A64; }
-.status-cancelled { background-color: #FFEBEE; color: #C62828; }
-.status-available { background-color: #E8F5E9; color: #2E7D32; }
-.status-occupied { background-color: #FFF3E0; color: #EF6C00; }
-.status-reserved { background-color: #E3F2FD; color: #1565C0; }
-.status-maintenance { background-color: #FFEBEE; color: #C62828; }
+.table thead { --bs-table-bg: var(--surface-secondary); }
+.table th { font-weight: 600; border-top: none; }
+.badge { font-size: .75rem; padding: .35em .65em; border-radius: .375rem; }
+.bg-primary { --bs-primary-rgb: 242, 117, 31; }
+.badge.bg-primary { color: var(--background); }
+.badge.bg-success, .badge.bg-warning, .badge.bg-info { color: var(--background); }
+.bg-secondary { --bs-secondary-rgb: 118, 44, 24; }
+.text-muted { color: var(--text-secondary) !important; }
+.text-primary, a:not(.btn):not(.nav-link):not(.navbar-brand) { color: var(--primary); }
+.text-success { color: #a5b65c !important; }
+.text-danger { color: #f3988e !important; }
+.text-info { color: var(--info) !important; }
+.text-warning { color: var(--warning) !important; }
+.modal-content { border: 1px solid var(--border); border-radius: .5rem; }
+.modal-header, .modal-footer { border-color: var(--border); }
+.btn-close { filter: invert(1) grayscale(100%) brightness(180%); }
+.dropdown-item { color: var(--text-primary); }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--secondary); color: var(--text-primary); }
+.alert { border-radius: .5rem; border: 1px solid var(--border); }
+.alert-danger { color: #ffb4ab; background: #3c211e; }
+.alert-success { color: #c4d88c; background: #28321c; }
+.alert-warning { color: #ffd39b; background: #39291a; }
+.alert-info { color: #f0c7a4; background: var(--surface-secondary); }
+.page-link { color: var(--primary); background: var(--surface); border-color: var(--border); }
+.page-item.active .page-link { color: var(--background); background: var(--primary); border-color: var(--primary); }
+.status-badge, .status-booked, .status-seated, .status-completed, .status-cancelled,
+.status-available, .status-occupied, .status-reserved, .status-maintenance { border-radius: 1rem; }
+.status-booked, .status-reserved { background: #49301f; color: #ffc18f; }
+.status-seated, .status-available { background: #30391d; color: #c4d88c; }
+.status-completed { background: #34332f; color: var(--text-primary); }
+.status-occupied { background: #412b1b; color: #ffc17c; }
+.status-cancelled, .status-maintenance { background: #40221e; color: #ffb4ab; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
