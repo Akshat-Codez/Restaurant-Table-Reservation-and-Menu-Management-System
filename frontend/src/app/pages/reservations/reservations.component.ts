@@ -153,15 +153,45 @@ function futureOrTodayDateValidator(control: AbstractControl): ValidationErrors 
               <div class="card-body">
                 <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
                   <div class="mb-3">
-                    <label for="customerId" class="form-label fw-medium">Customer <span class="text-danger">*</span></label>
-                    <select class="form-select" id="customerId" formControlName="customerId">
-                      <option value="" disabled>Select customer</option>
-                      @for (c of customers(); track c.customerId) {
-                        <option [ngValue]="c.customerId">{{ c.customerName }} ({{ c.phone }})</option>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <label for="customerId" class="form-label fw-medium mb-0">
+                        {{ isTempCustomer ? 'Temp / Walk-in Customer' : 'Customer' }} <span class="text-danger">*</span>
+                      </label>
+                      @if (!editingReservation) {
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" (click)="toggleTempCustomer()">
+                          {{ isTempCustomer ? 'Select Existing' : '+ New / Temp Customer' }}
+                        </button>
                       }
-                    </select>
-                    @if (reservationForm.get('customerId')?.touched && reservationForm.get('customerId')?.errors) {
-                      <div class="text-danger small mt-1">Customer is required</div>
+                    </div>
+
+                    @if (!isTempCustomer) {
+                      <select class="form-select" id="customerId" formControlName="customerId">
+                        <option value="" disabled>Select customer</option>
+                        @for (c of customers(); track c.customerId) {
+                          <option [ngValue]="c.customerId">{{ c.customerName }} ({{ c.phone }})</option>
+                        }
+                      </select>
+                      @if (reservationForm.get('customerId')?.touched && reservationForm.get('customerId')?.errors) {
+                        <div class="text-danger small mt-1">Customer is required</div>
+                      }
+                    } @else {
+                      <div class="border rounded p-2">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <span class="badge bg-secondary">Temp ID: {{ tempCode }}</span>
+                          <span class="text-muted small">Phone optional</span>
+                        </div>
+                        <div class="mb-2">
+                          <input type="text" class="form-control form-control-sm" id="tempCustomerName"
+                                 formControlName="tempCustomerName" placeholder="Guest name * (e.g., Walk-in Guest)">
+                          @if (reservationForm.get('tempCustomerName')?.touched && reservationForm.get('tempCustomerName')?.errors) {
+                            <div class="text-danger small mt-1">Guest name is required</div>
+                          }
+                        </div>
+                        <div>
+                          <input type="text" class="form-control form-control-sm" id="tempCustomerPhone"
+                                 formControlName="tempCustomerPhone" placeholder="Phone (optional, leave empty for temp)">
+                        </div>
+                      </div>
                     }
                   </div>
 
@@ -171,8 +201,8 @@ function futureOrTodayDateValidator(control: AbstractControl): ValidationErrors 
                       <select class="form-select" id="tableId" formControlName="tableId">
                         <option value="" disabled>Select table</option>
                         @for (table of tables(); track table.tableId) {
-                          <option [ngValue]="table.tableId">
-                            {{ table.tableNumber }} ({{ table.seatingCapacity }} seats, {{ table.sectionName }})
+                          <option [ngValue]="table.tableId" [disabled]="isTableUnavailable(table)">
+                            {{ table.tableNumber }} ({{ table.seatingCapacity }} seats, {{ table.sectionName }} — {{ table.tableStatus }})
                           </option>
                         }
                       </select>
@@ -332,9 +362,13 @@ export class ReservationsComponent implements OnInit {
   selectedReservation: Reservation | null = null;
   reservationToCancel: Reservation | null = null;
   showCancelDialog = false;
+  isTempCustomer = false;
+  tempCode = this.generateTempCode();
 
   reservationForm: FormGroup = this.fb.group({
     customerId: ['', Validators.required],
+    tempCustomerName: [''],
+    tempCustomerPhone: [''],
     tableId: ['', Validators.required],
     guestCount: [2, [Validators.required, Validators.min(1)]],
     reservationDate: [this.today, [Validators.required, futureOrTodayDateValidator]],
@@ -371,6 +405,14 @@ export class ReservationsComponent implements OnInit {
     });
   }
 
+  isTableUnavailable(table: DiningTable): boolean {
+    if (table.tableStatus === 'MAINTENANCE') {
+      return true;
+    }
+    const selectedDate = this.reservationForm.get('reservationDate')?.value;
+    return table.tableStatus === 'OCCUPIED' && selectedDate === this.today;
+  }
+
   canCheckAvailability(): boolean {
     const v = this.reservationForm.value;
     return Boolean(v.tableId && v.reservationDate && v.startTime && v.endTime && !this.reservationForm.errors?.['invalidTimeRange']);
@@ -379,6 +421,12 @@ export class ReservationsComponent implements OnInit {
   onCheckAvailability(): void {
     if (!this.canCheckAvailability()) return;
     const v = this.reservationForm.value;
+    const selectedTable = this.tables().find(t => t.tableId === Number(v.tableId));
+    if (selectedTable && this.isTableUnavailable(selectedTable)) {
+      this.availabilityOk = false;
+      this.availabilityMessage = `Table ${selectedTable.tableNumber} is currently ${selectedTable.tableStatus} and cannot be booked for ${v.reservationDate}.`;
+      return;
+    }
     this.checkingAvailability = true;
     this.availabilityMessage = '';
     this.service.checkAvailability(Number(v.tableId), v.reservationDate, v.startTime, v.endTime).subscribe({
@@ -404,6 +452,29 @@ export class ReservationsComponent implements OnInit {
     });
   }
 
+  private generateTempCode(): string {
+    return 'T-' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  toggleTempCustomer(): void {
+    this.isTempCustomer = !this.isTempCustomer;
+    const customerCtrl = this.reservationForm.get('customerId')!;
+    const tempNameCtrl = this.reservationForm.get('tempCustomerName')!;
+    if (this.isTempCustomer) {
+      this.tempCode = this.generateTempCode();
+      customerCtrl.clearValidators();
+      customerCtrl.setValue('');
+      tempNameCtrl.setValidators([Validators.required, Validators.maxLength(120)]);
+    } else {
+      tempNameCtrl.clearValidators();
+      tempNameCtrl.setValue('');
+      this.reservationForm.get('tempCustomerPhone')!.setValue('');
+      customerCtrl.setValidators(Validators.required);
+    }
+    customerCtrl.updateValueAndValidity();
+    tempNameCtrl.updateValueAndValidity();
+  }
+
   onSubmit(): void {
     if (this.reservationForm.invalid) {
       this.reservationForm.markAllAsTouched();
@@ -414,32 +485,57 @@ export class ReservationsComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     const v = this.reservationForm.value;
-    const request: ReservationRequest = {
-      customerId: Number(v.customerId),
-      tableId: Number(v.tableId),
-      reservationDate: v.reservationDate,
-      startTime: v.startTime,
-      endTime: v.endTime,
-      guestCount: Number(v.guestCount),
-      specialRequest: v.specialRequest || null
+
+    const submitReservation = (customerId: number) => {
+      const request: ReservationRequest = {
+        customerId,
+        tableId: Number(v.tableId),
+        reservationDate: v.reservationDate,
+        startTime: v.startTime,
+        endTime: v.endTime,
+        guestCount: Number(v.guestCount),
+        specialRequest: v.specialRequest || null
+      };
+
+      const operation = this.editingReservation
+        ? this.service.update(this.editingReservation.reservationId!, request)
+        : this.service.create(request);
+
+      operation.subscribe({
+        next: () => {
+          this.successMessage = this.editingReservation ? 'Reservation updated.' : 'Reservation booked.';
+          this.loadReservations();
+          this.resetForm();
+          this.submitting = false;
+        },
+        error: (err: Error) => {
+          this.errorMessage = err.message;
+          this.submitting = false;
+        }
+      });
     };
 
-    const operation = this.editingReservation
-      ? this.service.update(this.editingReservation.reservationId!, request)
-      : this.service.create(request);
+    if (this.isTempCustomer && !this.editingReservation) {
+      const guestName = String(v.tempCustomerName || '').trim();
+      const phone = String(v.tempCustomerPhone || '').trim() || 'N/A';
+      this.customerService.create({
+        customerName: `${guestName} (${this.tempCode})`,
+        phone,
+        notes: `Temp customer ${this.tempCode}`
+      }).subscribe({
+        next: (createdCustomer) => {
+          this.customers.update(list => [...list, createdCustomer]);
+          submitReservation(createdCustomer.customerId!);
+        },
+        error: (err: Error) => {
+          this.errorMessage = err.message;
+          this.submitting = false;
+        }
+      });
+      return;
+    }
 
-    operation.subscribe({
-      next: () => {
-        this.successMessage = this.editingReservation ? 'Reservation updated.' : 'Reservation booked.';
-        this.loadReservations();
-        this.resetForm();
-        this.submitting = false;
-      },
-      error: (err: Error) => {
-        this.errorMessage = err.message;
-        this.submitting = false;
-      }
-    });
+    submitReservation(Number(v.customerId));
   }
 
   onDetails(item: Reservation): void {
@@ -488,16 +584,24 @@ export class ReservationsComponent implements OnInit {
 
   resetForm(): void {
     this.editingReservation = null;
+    this.isTempCustomer = false;
+    this.tempCode = this.generateTempCode();
     this.availabilityMessage = '';
+    this.reservationForm.get('customerId')!.setValidators(Validators.required);
+    this.reservationForm.get('tempCustomerName')!.clearValidators();
     this.reservationForm.reset({
       customerId: '',
+      tempCustomerName: '',
+      tempCustomerPhone: '',
       tableId: '',
       guestCount: 2,
-      reservationDate: new Date().toISOString().split('T')[0],
+      reservationDate: this.today,
       startTime: '18:00',
       endTime: '20:00',
       specialRequest: ''
     });
+    this.reservationForm.get('customerId')!.updateValueAndValidity();
+    this.reservationForm.get('tempCustomerName')!.updateValueAndValidity();
   }
 
   onDateFilterChange(date: string): void {

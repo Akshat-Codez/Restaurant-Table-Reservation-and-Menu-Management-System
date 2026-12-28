@@ -111,3 +111,54 @@ body {
 .status-occupied { background: #412b1b; color: #ffc17c; }
 .status-cancelled, .status-maintenance { background: #40221e; color: #ffb4ab; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --primary: #d95d11;
+  --primary-hover: #b84b09;
+  --secondary: #f2e8e2;
+  --success: #556b2f;
+  --background: #f7f5f2;
+  --surface: #ffffff;
+  --surface-secondary: #efe9e3;
+  --text-primary: #1f1b18;
+  --text-secondary: #685e57;
+  --border: #dfd6ce;
+  --danger: #b7473c;
+  --warning: #b86e0c;
+  --info: #8a5632;
+}
+:root[data-theme="light"] .table {
+  --bs-table-striped-bg: #f9f6f3;
+  --bs-table-hover-bg: #f2ebe4;
+}
+:root[data-theme="light"] .btn-primary,
+:root[data-theme="light"] .btn-success,
+:root[data-theme="light"] .badge.bg-primary,
+:root[data-theme="light"] .badge.bg-success,
+:root[data-theme="light"] .badge.bg-warning,
+:root[data-theme="light"] .badge.bg-info,
+:root[data-theme="light"] .page-item.active .page-link {
+  --bs-btn-color: #ffffff;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-active-color: #ffffff;
+  color: #ffffff;
+}
+:root[data-theme="light"] .btn-outline-danger { color: #b7473c; }
+:root[data-theme="light"] .btn-outline-success { color: #556b2f; }
+:root[data-theme="light"] .btn-outline-info { color: #8a5632; }
+:root[data-theme="light"] .btn-close { filter: none; }
+:root[data-theme="light"] .text-success { color: #556b2f !important; }
+:root[data-theme="light"] .text-danger { color: #b7473c !important; }
+:root[data-theme="light"] .alert-danger { color: #842029; background: #f8d7da; }
+:root[data-theme="light"] .alert-success { color: #2f4f1c; background: #d1e7dd; }
+:root[data-theme="light"] .alert-warning { color: #664d03; background: #fff3cd; }
+:root[data-theme="light"] .alert-info { color: #5c3a21; background: #efe9e3; }
+:root[data-theme="light"] .status-booked,
+:root[data-theme="light"] .status-reserved { background: #fdebd3; color: #8a4b08; }
+:root[data-theme="light"] .status-seated,
+:root[data-theme="light"] .status-available { background: #e2eed8; color: #2f5218; }
+:root[data-theme="light"] .status-completed { background: #e9e6e2; color: #3a3530; }
+:root[data-theme="light"] .status-occupied { background: #fce2c8; color: #8a3c08; }
+:root[data-theme="light"] .status-cancelled,
+:root[data-theme="light"] .status-maintenance { background: #f9d8d5; color: #8c241d; }

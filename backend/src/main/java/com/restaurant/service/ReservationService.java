@@ -68,9 +68,9 @@ public class ReservationService {
     public List<ReservationDTO> availability(Integer tableId, LocalDate date, LocalTime startTime,
                                              LocalTime endTime) {
         validateWindow(startTime, endTime);
-        if (!diningTableRepository.existsById(tableId)) {
-            throw new ResourceNotFoundException("Dining table not found with id: " + tableId);
-        }
+        DiningTable table = diningTableRepository.findById(tableId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dining table not found with id: " + tableId));
+        validateTableBookable(table, date);
         return reservationRepository
                 .findByTableIdAndReservationDateAndStatusNot(tableId, date, STATUS_CANCELLED)
                 .stream()
@@ -171,17 +171,14 @@ public class ReservationService {
         }
         DiningTable table = diningTableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new BusinessRuleException("Dining table not found with id: " + request.getTableId()));
-        if (table.getTableStatus().equals("MAINTENANCE")) {
-            throw new BusinessRuleException("Dining table " + table.getTableNumber() + " is under maintenance");
-        }
-        reservation.setTableId(request.getTableId());
-
         if (request.getReservationDate() == null) {
             throw new BusinessRuleException("Reservation date is required");
         }
         if (request.getReservationDate().isBefore(LocalDate.now())) {
             throw new BusinessRuleException("Reservation date cannot be in the past");
         }
+        validateTableBookable(table, request.getReservationDate());
+        reservation.setTableId(request.getTableId());
         reservation.setReservationDate(request.getReservationDate());
 
         validateWindow(request.getStartTime(), request.getEndTime());
@@ -263,6 +260,15 @@ public class ReservationService {
 
     private boolean isTodayOrFuture(LocalDate date) {
         return !date.isBefore(LocalDate.now());
+    }
+
+    private void validateTableBookable(DiningTable table, LocalDate date) {
+        if ("MAINTENANCE".equals(table.getTableStatus())) {
+            throw new BusinessRuleException("Dining table " + table.getTableNumber() + " is under maintenance");
+        }
+        if ("OCCUPIED".equals(table.getTableStatus()) && LocalDate.now().equals(date)) {
+            throw new BusinessRuleException("Dining table " + table.getTableNumber() + " is currently occupied");
+        }
     }
 
     private ReservationDTO toDto(Reservation reservation) {
