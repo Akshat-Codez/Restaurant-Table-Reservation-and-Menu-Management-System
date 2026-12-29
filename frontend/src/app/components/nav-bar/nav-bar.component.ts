@@ -1,15 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { PullCordLampComponent } from '../pull-cord-lamp/pull-cord-lamp.component';
 
 const THEME_STORAGE_KEY = 'restaurant-theme';
 
 @Component({
   selector: 'app-nav-bar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, PullCordLampComponent],
+  imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="navbar navbar-expand-lg" style="position: relative; z-index: 1030;">
+    <nav class="navbar navbar-expand-lg">
       <div class="container">
         <a class="navbar-brand" routerLink="/dashboard" (click)="menuOpen = false">
           <svg class="me-2" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
@@ -18,20 +17,13 @@ const THEME_STORAGE_KEY = 'restaurant-theme';
           Restaurant System
         </a>
         <div class="d-flex align-items-center gap-2 ms-auto order-lg-3">
-          <div class="lamp-slot" [title]="isLight ? 'Pull cord for dark mode' : 'Pull cord for light mode'">
-            <app-pull-cord-lamp
-              [on]="isLight"
-              shade="dome"
-              bulb="clear"
-              finish="auto"
-              [cord]="0.75"
-              [width]="56"
-              [height]="104"
-              [sound]="true"
-              label="Pull cord to switch light or dark theme"
-              (toggled)="onLampToggled($event)"
-            />
-          </div>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            (click)="toggleTheme()"
+            [attr.aria-label]="isLight ? 'Switch to dark theme' : 'Switch to light theme'">
+            {{ isLight ? 'Dark Mode' : 'Light Mode' }}
+          </button>
           <button class="navbar-toggler" type="button" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
@@ -60,21 +52,7 @@ const THEME_STORAGE_KEY = 'restaurant-theme';
         </div>
       </div>
     </nav>
-  `,
-  styles: [`
-    .lamp-slot {
-      position: relative;
-      width: 56px;
-      height: 36px;
-      overflow: visible;
-    }
-    .lamp-slot app-pull-cord-lamp {
-      position: absolute;
-      top: -12px;
-      left: 0;
-      z-index: 1050;
-    }
-  `]
+  `
 })
 export class NavBarComponent implements OnInit {
   menuOpen = false;
@@ -84,17 +62,21 @@ export class NavBarComponent implements OnInit {
     let saved: string | null = null;
     try {
       saved = localStorage.getItem(THEME_STORAGE_KEY);
-    } catch { /* noop */ }
+    } catch {
+      saved = null;
+    }
     this.isLight = saved === 'light';
     this.applyTheme();
   }
 
-  onLampToggled(on: boolean): void {
-    this.isLight = on;
+  toggleTheme(): void {
+    this.isLight = !this.isLight;
     this.applyTheme();
     try {
       localStorage.setItem(THEME_STORAGE_KEY, this.isLight ? 'light' : 'dark');
-    } catch { /* noop */ }
+    } catch {
+      // Ignore storage errors in restricted browser contexts
+    }
   }
 
   private applyTheme(): void {

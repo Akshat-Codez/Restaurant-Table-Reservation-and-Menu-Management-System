@@ -2,7 +2,6 @@ package com.restaurant.assistant;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -14,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-@ConditionalOnProperty(name = "assistant.provider", havingValue = "freellmapi")
 public class FreeLlmApiCommandInterpreter implements CommandInterpreter {
     private final ObjectMapper json;
     private final String apiKey;

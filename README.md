@@ -100,7 +100,7 @@ Frontend tests require a supported Chrome installation for the configured Karma 
 
 ## Deployment
 
-Container configuration is in [Dockerfile](Dockerfile) and [Dockerfile.vercel](Dockerfile.vercel). See [Antideploy](docs/antideploy.md) and [Vercel](docs/vercel-deployment.md) for deployment setup. Configure database and AI provider settings in the hosting environment.
+Container configuration is in [Dockerfile](Dockerfile). Configure database and AI provider settings in the hosting environment.
 
 ## Troubleshooting
 
