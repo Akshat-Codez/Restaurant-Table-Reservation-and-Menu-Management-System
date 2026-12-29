@@ -5,6 +5,7 @@ import { MenuItemsComponent } from './pages/menu-items/menu-items.component';
 import { DiningTablesComponent } from './pages/dining-tables/dining-tables.component';
 import { CustomersComponent } from './pages/customers/customers.component';
 import { ReservationsComponent } from './pages/reservations/reservations.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -14,5 +15,5 @@ export const routes: Routes = [
   { path: 'dining-tables', component: DiningTablesComponent },
   { path: 'customers', component: CustomersComponent },
   { path: 'reservations', component: ReservationsComponent },
-  { path: '**', redirectTo: '/dashboard' }
+  { path: '**', component: NotFoundComponent }
 ];

@@ -60,10 +60,7 @@ public class ReservationService {
                 .toList();
     }
 
-    /**
-     * Public availability endpoint. Returns the reservations (or a boolean/summary)
-     * that would conflict for the requested table/date/time window.
-     */
+    // Returns conflicting reservations for a table/date/time window (empty = available).
     @Transactional(readOnly = true)
     public List<ReservationDTO> availability(Integer tableId, LocalDate date, LocalTime startTime,
                                              LocalTime endTime) {
@@ -135,10 +132,7 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
-    /**
-     * Protected delete: reservations are never hard-deleted. Cancelling is the
-     * documented replacement, so an explicit 409 keeps the audit trail intact.
-     */
+    // Reservations are cancelled rather than hard-deleted to preserve history.
     @Transactional
     public void delete(Integer reservationId) {
         throw new BusinessRuleException("Reservations cannot be deleted; cancel them instead (PUT /api/reservations/" + reservationId
@@ -152,10 +146,6 @@ public class ReservationService {
                 .map(ReservationDTO::from)
                 .toList();
     }
-
-    // ------------------------------------------------------------------
-    // Business rules
-    // ------------------------------------------------------------------
 
     private void applyRequest(Reservation reservation, ReservationDTO request) {
         if (request.getCustomerId() == null) {

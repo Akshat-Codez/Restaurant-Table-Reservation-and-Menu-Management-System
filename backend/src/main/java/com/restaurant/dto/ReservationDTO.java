@@ -1,5 +1,7 @@
 package com.restaurant.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -11,13 +13,28 @@ public class ReservationDTO {
 
     private Integer reservationId;
     private String reservationCode;
+
+    @NotNull(message = "Customer is required")
     private Integer customerId;
+
     private String customerName;
+
+    @NotNull(message = "Table is required")
     private Integer tableId;
+
     private String tableNumber;
+
+    @NotNull(message = "Reservation date is required")
     private LocalDate reservationDate;
+
+    @NotNull(message = "Start time is required")
     private LocalTime startTime;
+
+    @NotNull(message = "End time is required")
     private LocalTime endTime;
+
+    @NotNull(message = "Guest count is required")
+    @Min(value = 1, message = "Guest count must be at least 1")
     private Integer guestCount;
     private String status;
     private String specialRequest;

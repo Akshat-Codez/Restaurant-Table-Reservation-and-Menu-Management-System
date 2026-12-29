@@ -101,7 +101,7 @@ public class RestaurantAssistantService {
             case CREATE_CUSTOMER, CREATE_RESERVATION, SET_TABLE_STATUS, CREATE_MENU_ITEM, CREATE_CATEGORY -> execute(command);
             case UPDATE_CUSTOMER, UPDATE_RESERVATION, UPDATE_MENU_ITEM, UPDATE_TABLE,
                     CANCEL_RESERVATION, DELETE_CUSTOMER, DELETE_MENU_ITEM, DELETE_TABLE, UPDATE_CATEGORY, DELETE_CATEGORY,
-                    CREATE_ORDER, BILL_ORDER, CANCEL_ORDER, RECORD_PAYMENT -> propose(command);
+                    CREATE_ORDER, BILL_ORDER, CANCEL_ORDER, RECORD_PAYMENT -> propose(command, message);
             case SEARCH -> search(command.data());
             case SALES_SUMMARY -> sales(command.data());
             case PRINT_BILL -> printableBill(command.data());
@@ -140,8 +140,12 @@ public class RestaurantAssistantService {
         }
     }
 
-    private AssistantReply propose(AssistantCommand command) {
-        JsonNode data = command.data();
+    private AssistantReply propose(AssistantCommand command, String originalMessage) {
+        JsonNode raw = command.data();
+        if (raw == null || !raw.isObject()) {
+            return new AssistantReply("NEEDS_INPUT", "Please provide details for this action.");
+        }
+        com.fasterxml.jackson.databind.node.ObjectNode data = ((com.fasterxml.jackson.databind.node.ObjectNode) raw).deepCopy();
         String key = switch (command.action()) {
             case UPDATE_CUSTOMER, DELETE_CUSTOMER -> "customerId";
             case UPDATE_RESERVATION, CANCEL_RESERVATION -> "reservationId";
@@ -151,7 +155,11 @@ public class RestaurantAssistantService {
             case BILL_ORDER, CANCEL_ORDER, RECORD_PAYMENT -> "orderId";
             default -> "tableId";
         };
-        if (data == null || !data.path(key).canConvertToInt() || data.path(key).asInt() <= 0) {
+        if (!data.path(key).canConvertToInt() || data.path(key).asInt() <= 0) {
+            AssistantReply resolved = resolveIdByName(command.action(), command.itemName(), data, key, originalMessage);
+            if (resolved != null) return resolved;
+        }
+        if (!data.path(key).canConvertToInt() || data.path(key).asInt() <= 0) {
             return new AssistantReply("NEEDS_INPUT", "Please provide " + key + ".");
         }
         if (command.action().name().startsWith("UPDATE_") && data.size() < 2) {
@@ -163,11 +171,133 @@ public class RestaurantAssistantService {
         pending.entrySet().removeIf(entry -> entry.getValue().expires() < now);
         if (pending.size() >= 1000) return new AssistantReply("UNAVAILABLE", "Too many pending changes. Try again later.");
         String token = java.util.UUID.randomUUID().toString();
-        pending.put(token, new Pending(command, now + 300_000));
-        String preview = "Confirm " + command.action() + " " + data;
-        if (command.action() == AssistantCommand.Action.BILL_ORDER)
-            preview += " (tax %: " + data.path("taxPercent").asText("0") + ", discount %: " + data.path("discountPercent").asText("0") + ")";
+        AssistantCommand resolvedCommand = new AssistantCommand(command.action(), command.itemName(), data);
+        pending.put(token, new Pending(resolvedCommand, now + 300_000));
+        String preview = formatPreview(command.action(), data);
         return new AssistantReply("CONFIRMATION", preview + "?", token);
+    }
+
+    private AssistantReply resolveIdByName(AssistantCommand.Action action, String fallbackName,
+                                           com.fasterxml.jackson.databind.node.ObjectNode data, String idKey,
+                                           String originalMessage) {
+        return switch (action) {
+            case UPDATE_MENU_ITEM, DELETE_MENU_ITEM -> {
+                String query = textOr(data, "itemName", fallbackName);
+                if (query.isBlank()) query = textOr(data, "name", extractQueryFromMessage(originalMessage));
+                if (query.isBlank()) yield null;
+                var matches = findMatches(menu.findAll(), query, MenuItemDTO::getItemName);
+                if (matches.isEmpty()) yield new AssistantReply("NEEDS_INPUT", "No menu item matched '" + query + "'.");
+                if (matches.size() > 1) {
+                    yield new AssistantReply("NEEDS_INPUT", "Multiple menu items matched '" + query + "':\n"
+                            + matches.stream().map(m -> m.getMenuItemId() + " · " + m.getItemName()).collect(Collectors.joining("\n"))
+                            + "\nPlease specify the menuItemId.");
+                }
+                data.put(idKey, matches.get(0).getMenuItemId());
+                data.remove("itemName");
+                data.remove("name");
+                yield null;
+            }
+            case UPDATE_CUSTOMER, DELETE_CUSTOMER -> {
+                String query = textOr(data, "customerName", fallbackName);
+                if (query.isBlank()) yield null;
+                var matches = findMatches(customers.findAll(), query, CustomerDTO::getCustomerName);
+                if (matches.isEmpty()) yield new AssistantReply("NEEDS_INPUT", "No customer matched '" + query + "'.");
+                if (matches.size() > 1) {
+                    yield new AssistantReply("NEEDS_INPUT", "Multiple customers matched '" + query + "':\n"
+                            + matches.stream().map(c -> c.getCustomerId() + " · " + c.getCustomerName()).collect(Collectors.joining("\n"))
+                            + "\nPlease specify the customerId.");
+                }
+                data.put(idKey, matches.get(0).getCustomerId());
+                data.remove("customerName");
+                yield null;
+            }
+            case UPDATE_TABLE, DELETE_TABLE -> {
+                String query = textOr(data, "tableNumber", fallbackName);
+                if (query.isBlank()) yield null;
+                var matches = tables.findAll().stream()
+                        .filter(t -> t.getTableNumber().equalsIgnoreCase(query.trim())).toList();
+                if (matches.isEmpty()) yield new AssistantReply("NEEDS_INPUT", "No table matched '" + query + "'.");
+                data.put(idKey, matches.get(0).getTableId());
+                yield null;
+            }
+            case UPDATE_CATEGORY, DELETE_CATEGORY -> {
+                String query = textOr(data, "categoryName", fallbackName);
+                if (query.isBlank()) yield null;
+                var matches = findMatches(categories.findAll(), query, MenuCategoryDTO::getCategoryName);
+                if (matches.isEmpty()) yield new AssistantReply("NEEDS_INPUT", "No category matched '" + query + "'.");
+                if (matches.size() > 1) {
+                    yield new AssistantReply("NEEDS_INPUT", "Multiple categories matched '" + query + "':\n"
+                            + matches.stream().map(c -> c.getCategoryId() + " · " + c.getCategoryName()).collect(Collectors.joining("\n"))
+                            + "\nPlease specify the categoryId.");
+                }
+                data.put(idKey, matches.get(0).getCategoryId());
+                data.remove("categoryName");
+                yield null;
+            }
+            default -> null;
+        };
+    }
+
+    private String formatPreview(AssistantCommand.Action action, com.fasterxml.jackson.databind.node.ObjectNode data) {
+        String label = action.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        var parts = new java.util.ArrayList<String>();
+        data.fields().forEachRemaining(e -> parts.add(e.getKey() + ": " + e.getValue().asText()));
+        String preview = "Confirm " + label + " (" + String.join(", ", parts) + ")";
+        if (action == AssistantCommand.Action.BILL_ORDER) {
+            preview += " [tax %: " + data.path("taxPercent").asText("0") + ", discount %: " + data.path("discountPercent").asText("0") + "]";
+        }
+        return preview;
+    }
+
+    private String extractQueryFromMessage(String message) {
+        if (message == null) return "";
+        return normalize(message)
+                .replaceAll("\\b(update|change|set|edit|modify|delete|remove|price|cost|availability|status|name|to|for|of|the|a|an|menu|item|dish|please)\\b", " ")
+                .replaceAll("\\b\\d+\\b", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    private String textOr(JsonNode data, String field, String fallback) {
+        String val = data.path(field).asText("").trim();
+        if (!val.isBlank()) return val;
+        return fallback == null ? "" : fallback.trim();
+    }
+
+    private <T> List<T> findMatches(List<T> items, String query, java.util.function.Function<T, String> nameFn) {
+        String normQuery = normalize(query);
+        var exact = items.stream().filter(i -> normalize(nameFn.apply(i)).equals(normQuery)).toList();
+        if (!exact.isEmpty()) return exact;
+        var contains = items.stream().filter(i -> normalize(nameFn.apply(i)).contains(normQuery)).toList();
+        if (!contains.isEmpty()) return contains;
+        String[] qTokens = normQuery.split(" ");
+        return items.stream().filter(i -> {
+            String[] tTokens = normalize(nameFn.apply(i)).split(" ");
+            for (String qt : qTokens) {
+                if (qt.length() < 3) continue;
+                boolean matched = java.util.Arrays.stream(tTokens).anyMatch(tt -> editDistance(qt, tt) <= 2);
+                if (!matched) return false;
+            }
+            return qTokens.length > 0;
+        }).toList();
+    }
+
+    private String normalize(String s) {
+        if (s == null) return "";
+        return s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private int editDistance(String a, String b) {
+        int[][] dp = new int[a.length() + 1][b.length() + 1];
+        for (int i = 0; i <= a.length(); i++) dp[i][0] = i;
+        for (int j = 0; j <= b.length(); j++) dp[0][j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            for (int j = 1; j <= b.length(); j++) {
+                int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                dp[i][j] = Math.min(Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1), dp[i - 1][j - 1] + cost);
+            }
+        }
+        return dp[a.length()][b.length()];
     }
 
     private AssistantReply search(JsonNode data) {
@@ -326,12 +456,14 @@ public class RestaurantAssistantService {
         if (name == null || name.isBlank()) {
             return new AssistantReply("NEEDS_INPUT", "Which dish price would you like?");
         }
-        String normalized = name.trim().toLowerCase(Locale.ROOT);
-        var matches = menu.findAll().stream()
-                .filter(i -> i.getItemName().trim().toLowerCase(Locale.ROOT).equals(normalized)).toList();
-        if (matches.isEmpty()) return new AssistantReply("NEEDS_INPUT", "No dish matched that name. Please use its menu name.");
-        if (matches.size() > 1) return new AssistantReply("NEEDS_INPUT", "More than one dish matched that name.");
+        var matches = findMatches(menu.findAll(), name, MenuItemDTO::getItemName);
+        if (matches.isEmpty()) return new AssistantReply("NEEDS_INPUT", "No dish matched '" + name + "'.");
+        if (matches.size() > 1) {
+            return new AssistantReply("SUCCESS", matches.stream()
+                    .map(m -> m.getItemName() + ": " + (m.getPrice() == null ? "Set price" : "INR " + m.getPrice()))
+                    .collect(Collectors.joining("\n")));
+        }
         if (matches.get(0).getPrice() == null) return new AssistantReply("SUCCESS", "The price for " + matches.get(0).getItemName() + " has not been set.");
-        return new AssistantReply("SUCCESS", matches.get(0).getItemName() + " costs " + matches.get(0).getPrice() + ".");
+        return new AssistantReply("SUCCESS", matches.get(0).getItemName() + " costs INR " + matches.get(0).getPrice() + ".");
     }
 }

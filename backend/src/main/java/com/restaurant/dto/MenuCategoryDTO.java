@@ -1,5 +1,7 @@
 package com.restaurant.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 /**
@@ -8,6 +10,9 @@ import java.time.LocalDateTime;
 public class MenuCategoryDTO {
 
     private Integer categoryId;
+
+    @NotBlank(message = "Category name is required")
+    @Size(max = 100, message = "Category name cannot exceed 100 characters")
     private String categoryName;
     private String description;
     private Boolean active;

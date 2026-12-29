@@ -15,10 +15,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
-/**
- * Maps every exception raised by the API to a JSON error body
- * (never a raw stack trace) with a meaningful HTTP status code.
- */
+// Maps API exceptions to structured JSON ErrorResponse bodies.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -32,8 +29,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex, jakarta.servlet.http.HttpServletRequest request) {
         String message = ex.getMessage().toLowerCase();
-        // Return 400 Bad Request for capacity and missing field violations
-        // These should be client errors, not conflicts
+        // Map capacity and missing-input rules to 400; other rule violations to 409.
         if (message.contains("exceeds the seating capacity")
                 || message.contains("customer is required")
                 || message.contains("guest count must be greater")) {

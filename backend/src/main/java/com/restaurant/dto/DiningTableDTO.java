@@ -1,5 +1,10 @@
 package com.restaurant.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 /**
@@ -8,8 +13,18 @@ import java.time.LocalDateTime;
 public class DiningTableDTO {
 
     private Integer tableId;
+
+    @NotBlank(message = "Table number is required")
+    @Size(max = 20, message = "Table number cannot exceed 20 characters")
     private String tableNumber;
+
+    @NotNull(message = "Seating capacity is required")
+    @Min(value = 1, message = "Seating capacity must be at least 1")
+    @Max(value = 50, message = "Seating capacity cannot exceed 50")
     private Integer seatingCapacity;
+
+    @NotBlank(message = "Section name is required")
+    @Size(max = 50, message = "Section name cannot exceed 50 characters")
     private String sectionName;
     private String tableStatus;
     private LocalDateTime createdAt;

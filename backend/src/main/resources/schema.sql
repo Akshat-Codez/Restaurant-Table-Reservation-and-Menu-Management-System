@@ -1,7 +1,3 @@
--- Restaurant Table Reservation and Menu Management System
--- MySQL 8.0+ schema (Phase 1)
--- Matches docs/ER_DIAGRAM.md entity definitions field-for-field.
--- No ON DELETE CASCADE: protected deletes enforced in the service layer.
 
 CREATE DATABASE IF NOT EXISTS restaurant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE restaurant_db;
@@ -94,12 +90,12 @@ INSERT INTO menu_category (category_name, description, active) VALUES
 ('Desserts', 'Egg-free vegetarian desserts', TRUE);
 
 INSERT INTO menu_item (item_code, item_name, category_id, price, dietary_label, availability_status, description, archived) VALUES
-('PV-001', 'Chilli Paneer – Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), 215, 'Pure Vegetarian', 'AVAILABLE', 'Soft paneer cubes tossed in a sweet, spicy and tangy vegetarian chilli sauce.', FALSE),
-('PV-002', 'Chilli Paneer – Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Paneer cubes cooked in a rich, spicy and tangy vegetarian Indo-Chinese gravy.', FALSE),
-('PV-003', 'Gobi Manchurian – Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), 175, 'Pure Vegetarian', 'AVAILABLE', 'Crispy cauliflower florets tossed in vegetarian Manchurian sauce.', FALSE),
-('PV-004', 'Gobi Manchurian – Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy cauliflower in a flavourful vegetarian Manchurian gravy.', FALSE),
-('PV-005', 'Chilli Baby Corn – Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy baby corn tossed with capsicum, onions and spicy tangy vegetarian sauce.', FALSE),
-('PV-006', 'Chilli Baby Corn – Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Baby corn cooked in a spicy vegetarian Indo-Chinese gravy.', FALSE),
+('PV-001', 'Chilli Paneer - Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), 215, 'Pure Vegetarian', 'AVAILABLE', 'Soft paneer cubes tossed in a sweet, spicy and tangy vegetarian chilli sauce.', FALSE),
+('PV-002', 'Chilli Paneer - Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Paneer cubes cooked in a rich, spicy and tangy vegetarian Indo-Chinese gravy.', FALSE),
+('PV-003', 'Gobi Manchurian - Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), 175, 'Pure Vegetarian', 'AVAILABLE', 'Crispy cauliflower florets tossed in vegetarian Manchurian sauce.', FALSE),
+('PV-004', 'Gobi Manchurian - Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy cauliflower in a flavourful vegetarian Manchurian gravy.', FALSE),
+('PV-005', 'Chilli Baby Corn - Dry', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy baby corn tossed with capsicum, onions and spicy tangy vegetarian sauce.', FALSE),
+('PV-006', 'Chilli Baby Corn - Gravy', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Baby corn cooked in a spicy vegetarian Indo-Chinese gravy.', FALSE),
 ('PV-007', 'Chinese Style Stir-Fried Vegetables', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Fresh seasonal vegetables stir-fried with vegetarian Chinese sauces and spices.', FALSE),
 ('PV-008', 'Veg Spring Rolls', (SELECT category_id FROM menu_category WHERE category_name = 'Chinese Starters'), NULL, 'Pure Vegetarian', 'UNAVAILABLE', 'Crispy egg-free vegetable rolls served with vegetarian dipping sauce.', FALSE),
 ('PV-009', 'Veg Hakka Noodles', (SELECT category_id FROM menu_category WHERE category_name = 'Noodles'), 165, 'Pure Vegetarian', 'AVAILABLE', 'Egg-free noodles stir-fried with fresh vegetables and Indo-Chinese flavours.', FALSE),

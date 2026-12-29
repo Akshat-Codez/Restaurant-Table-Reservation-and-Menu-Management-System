@@ -1,5 +1,8 @@
 package com.restaurant.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 /**
@@ -8,8 +11,17 @@ import java.time.LocalDateTime;
 public class CustomerDTO {
 
     private Integer customerId;
+
+    @NotBlank(message = "Customer name is required")
+    @Size(max = 150, message = "Customer name cannot exceed 150 characters")
     private String customerName;
+
+    @NotBlank(message = "Phone number is required")
+    @Size(max = 30, message = "Phone number cannot exceed 30 characters")
     private String phone;
+
+    @Email(message = "Please enter a valid email address")
+    @Size(max = 150, message = "Email cannot exceed 150 characters")
     private String email;
     private String notes;
     private LocalDateTime createdAt;

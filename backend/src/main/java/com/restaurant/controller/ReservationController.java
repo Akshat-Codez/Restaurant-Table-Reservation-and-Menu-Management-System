@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.ReservationDTO;
 import com.restaurant.service.ReservationService;
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,13 +55,13 @@ public class ReservationController {
     }
 
     @PostMapping
-    public ResponseEntity<ReservationDTO> create(@RequestBody ReservationDTO request) {
+    public ResponseEntity<ReservationDTO> create(@Valid @RequestBody ReservationDTO request) {
         ReservationDTO created = reservationService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public ReservationDTO update(@PathVariable Integer id, @RequestBody ReservationDTO request) {
+    public ReservationDTO update(@PathVariable Integer id, @Valid @RequestBody ReservationDTO request) {
         return reservationService.update(id, request);
     }
 

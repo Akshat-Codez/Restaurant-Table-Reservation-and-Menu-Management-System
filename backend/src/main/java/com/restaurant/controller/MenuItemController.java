@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.MenuItemDTO;
 import com.restaurant.service.MenuItemService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -44,13 +45,13 @@ public class MenuItemController {
     }
 
     @PostMapping
-    public ResponseEntity<MenuItemDTO> create(@RequestBody MenuItemDTO request) {
+    public ResponseEntity<MenuItemDTO> create(@Valid @RequestBody MenuItemDTO request) {
         MenuItemDTO created = menuItemService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
-    public MenuItemDTO update(@PathVariable Integer id, @RequestBody MenuItemDTO request) {
+    public MenuItemDTO update(@PathVariable Integer id, @Valid @RequestBody MenuItemDTO request) {
         return menuItemService.update(id, request);
     }
 

@@ -3,10 +3,7 @@ package com.restaurant.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-/**
- * Thrown when a request violates a business rule
- * (overlap, capacity, protected delete, invalid status transition) — HTTP 409.
- */
+// Thrown on domain validation/rule violations (overlap, capacity, protected delete).
 @ResponseStatus(HttpStatus.CONFLICT)
 public class BusinessRuleException extends RuntimeException {
 
